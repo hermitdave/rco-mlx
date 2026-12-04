@@ -1990,7 +1990,10 @@ def main():
                 if _is_expert(name) and name not in assignment:
                     assignment[name] = expert_bits
             for k in list(assignment.keys()):
-                if _is_expert(k):
+                # The MTP head carries its own forced width (--mtp-bits); the
+                # uniform expert rule must not pull it back to the expert
+                # bitwidth (it lives under an `experts` path).
+                if _is_expert(k) and not k.startswith("mtp."):
                     assignment[k] = expert_bits
         elif args.expert_allocation == "per-projection":
             fallback = uniform_expert_bits(args.target_bpw)
@@ -2123,7 +2126,7 @@ def main():
             # split for both. Skipping mtp.* leaves the head unloadable: fused
             # names plus scales/biases flattened to (E*out, in/gs).
             n_mtp = int(_tc.get("mtp_num_hidden_layers", 1) or 1)
-            prefixes = [f"language_model.model.layers.{l}.mlp" for l in range(num_layers)]
+            prefixes = [f"model.layers.{l}.mlp" for l in range(num_layers)]
             prefixes += [f"mtp.layers.{l}.mlp" for l in range(n_mtp)]
             for prefix in prefixes:
                 for suffix in [".weight", ".scales", ".biases"]:
