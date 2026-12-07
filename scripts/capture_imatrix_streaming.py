@@ -88,6 +88,28 @@ class CaptureProfile:
     def mask_and_cache(self, args, idx: int, h, mx):
         """``(mask, cache)`` for this layer."""
 
+    def layer_keys_to_load(self, idx, keys):
+        return keys
+
+    def expand_initial(self, args, h, mx):
+        """Map the 2D hidden state to the layer input stream (e.g. tile to
+        the hyper-connection width)."""
+        return h
+
+    def load_static(self, embed_mod, norm_mod, head_mod, static_raw,
+                    embed_key, norm_key, head_key):
+        """Default: one weight each into the three static modules."""
+        embed_mod.load_weights([("weight", static_raw[embed_key])], strict=False)
+        norm_w = static_raw[norm_key]
+        if hasattr(self, "sanitize_static"):
+            norm_w = self.sanitize_static(norm_key, norm_w)
+        norm_mod.load_weights([("weight", norm_w)], strict=False)
+        head_mod.load_weights([("weight", static_raw[head_key])], strict=False)
+
+    def layer_extra(self, args, idx: int, h, ids_chunk):
+        """Extra kwargs forwarded to the layer call (e.g. conv_mask/ids)."""
+        return {}
+
 
 class NemotronHPuzzleProfile(CaptureProfile):
     name = "nemotron_h_puzzle"
@@ -365,8 +387,204 @@ class FlintProfile(CaptureProfile):
         return create_attention_mask(h, None), KVCache()
 
 
+class Qwen4ExpProfile(CaptureProfile):
+    """Qwen4-35B-A3B: Gated DeltaNet + sparse-attention hybrid, 256 experts
+    top-8 + 1 shared, pre-stacked fused expert tensors, n-gram PLE and
+    hyper-connections.
+
+    The 20.5B-parameter n-gram PLE table (~40 GB) sits at one layer, so a
+    layer-at-a-time capture cannot hold it next to the carried hidden states.
+    The capture therefore runs with ``ple_layer_ids`` disabled: the ngram is a
+    single additive 128-dim term, so the perturbation to the residual stream
+    (and hence to the captured statistics) is small, but it is not zero and
+    should be disclosed if an exact imatrix is required.
+    """
+
+    name = "qwen4_exp"
+    model_types = ("qwen4_moe",)
+
+    # mlx_lm/models/qwen4_exp/checkpoint.py::_FOLD_ONE
+    _FOLD_ONE = (
+        "q_layernorm.weight", "k_layernorm.weight", "q_norm.weight", "k_norm.weight",
+        "hc_norm.weight", "norm_key.weight", "norm_query.weight", "norm_conv.weight",
+    )
+
+    def load_args(self, src):
+        from mlx_lm.models.qwen4_exp import ModelArgs
+        cfg = json.loads((src / "config.json").read_text())
+        args = ModelArgs(model_type=self.name, text_config=cfg.get("text_config", cfg))
+        return args.text
+
+    def static_keys(self):
+        return (
+            "model.language_model.embed_tokens.weight",
+            "model.language_model.hyper_connection_mixer.hc_norm.weight",
+            "model.language_model.hyper_connection_mixer.input_mix_weight_down.weight",
+            "model.language_model.hyper_connection_mixer.input_mix_weight_up.weight",
+            "lm_head.weight",
+        )
+
+    def expand_initial(self, args, h, mx):
+        # Qwen4 runs on an hc-way tiled hyper-connection stream; the layers
+        # and the final mixer all expect the tiled width.
+        return mx.tile(h, (1, 1, args.hc_count))
+
+    def build_static(self, args, mx, nn):
+        from mlx_lm.models.qwen4_exp.layers import GatedResidual
+        return (nn.Embedding(args.vocab_size, args.hidden_size),
+                GatedResidual(args, use_combine=False),
+                nn.Linear(args.hidden_size, args.vocab_size, bias=False))
+
+    def load_static(self, embed_mod, mixer_mod, head_mod, static_raw,
+                    embed_key, norm_key, head_key):
+        embed_mod.load_weights([("weight", static_raw[embed_key])], strict=False)
+        head_mod.load_weights([("weight", static_raw[head_key])], strict=False)
+        rel = {}
+        for k, v in static_raw.items():
+            if k in (embed_key, head_key):
+                continue
+            mlx = k[len("model.language_model."):] if k.startswith("model.language_model.") else k
+            if mlx.startswith("hyper_connection_mixer."):
+                mlx = mlx[len("hyper_connection_mixer."):]
+            if mlx.endswith("hc_norm.weight") and v.ndim == 1:
+                v = v + 1.0
+            rel[mlx] = v
+        mixer_mod.load_weights(list(rel.items()), strict=False)
+
+    def layer_key_prefix(self, idx):
+        return f"model.language_model.layers.{idx}."
+
+    def layer_keys_to_load(self, idx, keys):
+        # The 20.5B n-gram PLE table (128 shards) is not capturable per-layer
+        # (40 GB does not fit beside the carried hidden states); the ple block
+        # is disabled in load_args, so exclude the table from this layer.
+        return {k: s for k, s in keys.items() if "ple.ple_embedding.ngram_embedding" not in k}
+
+    def load_heavy_layer(self, block, src, wm, i, mx):
+        """Stream the n-gram shards into the block's per-head tables.
+
+        The checkpoint stores the n-gram as 128 equal-row shards; the model
+        keeps one embedding table per head (16 heads) whose rows partition the
+        flat row space.  Routing the shards through the generic load would hold
+        them ~3x (raw dict + mapped + block) and OOM, so each head table is
+        filled directly from the shards it spans, one shard at a time.
+        """
+        if getattr(block, "ple", None) is None:
+            return set()
+        from safetensors import safe_open
+
+        ple = block.ple.ple_embedding
+        sizes = [int(s) for s in ple.head_vocab_sizes]
+        stem = f"model.language_model.layers.{i}.ple.ple_embedding.ngram_embedding.shard_"
+        shard_keys = sorted(
+            [k for k in wm if k.startswith(stem) and k.endswith(".weight")],
+            key=lambda k: int(k[len(stem):-len(".weight")]),
+        )
+        if not shard_keys:
+            return set()
+        with safe_open(str(src / wm[shard_keys[0]]), framework="pt", device="cpu") as f:
+            rows = int(f.get_slice(shard_keys[0]).get_shape()[0])
+        offsets, t = [], 0
+        for s in sizes:
+            offsets.append(t); t += s
+
+        loaded = set()
+        ngram = ple.ngram_embedding
+        for h, table in enumerate(ngram):
+            start, end = offsets[h], offsets[h] + sizes[h]
+            first, last = start // rows, (end - 1) // rows
+            pieces = []
+            for j in range(first, last + 1):
+                key = shard_keys[j]
+                with safe_open(str(src / wm[key]), framework="pt", device="cpu") as f:
+                    arr = f.get_tensor(key)
+                lo = max(start - j * rows, 0)
+                hi = min(end - j * rows, rows)
+                pieces.append(mx.array(arr[lo:hi]))
+            head = pieces[0] if len(pieces) == 1 else mx.concatenate(pieces, axis=0)
+            table.load_weights([("weight", head)], strict=False)
+            loaded.add(f"ple.ple_embedding.ngram_embedding.{h}.weight")
+        return loaded
+
+    def module_prefix(self, idx):
+        return f"model.layers.{idx}"
+
+    def build_layer(self, args, idx):
+        from mlx_lm.models.qwen4_exp.layers import DecoderLayer
+        return DecoderLayer(args, layer_idx=idx)
+
+    def _sanitize(self, mlx_key, v):
+        if "conv1d.weight" in mlx_key and v.ndim == 3 and v.shape[1] == 1:
+            v = v.transpose(0, 2, 1)
+        if v.ndim == 1 and any(mlx_key.endswith(s) for s in self._FOLD_ONE):
+            v = v + 1.0
+        return v
+
+    def map_layer(self, raw, idx):
+        import mlx.core as mx
+        out = {}
+        inj = {}
+        for k, v in raw.items():
+            mlx = k[len("model.language_model."):] if k.startswith("model.language_model.") else k
+            if not mlx.startswith("model."):
+                mlx = "model." + mlx
+            # The n-gram PLE shards are streamed separately by load_heavy_layer
+            # (42 GB; see there).  All other PLE tensors (key_proj, norms, conv)
+            # map normally; the ngram *shards* are the only heavy keys skipped here.
+            if "ngram_embedding.shards" in mlx:
+                continue
+            if mlx.endswith("block_inject_weight.weight"):
+                # Defer: the layer's GatedResidual expects down=[lowrank|hc],
+                # and dict order must not decide whether the merge happens.
+                inj[mlx[:-len("block_inject_weight.weight")]] = v
+                continue
+            v = self._sanitize(mlx, v)
+            if mlx.endswith(".mlp.experts.gate_up_proj"):
+                stem = mlx[:-len(".mlp.experts.gate_up_proj")]
+                half = v.shape[1] // 2
+                out[stem + ".mlp.switch_mlp.gate_proj.weight"] = v[:, :half, :]
+                out[stem + ".mlp.switch_mlp.up_proj.weight"] = v[:, half:, :]
+                continue
+            if mlx.endswith(".mlp.experts.down_proj"):
+                out[mlx[:-len(".mlp.experts.down_proj")] + ".mlp.switch_mlp.down_proj.weight"] = v
+                continue
+            out[mlx if (mlx.endswith(".weight")
+                        or mlx.rsplit(".", 1)[-1] in ("A_log", "dt_bias"))
+                else mlx + ".weight"] = v
+        for stem, v in inj.items():
+            down = stem + "input_mix_weight_down.weight"
+            if down in out:
+                out[down] = mx.concatenate([out[down], v], axis=-2)
+        return out
+
+    def mlx_to_hf(self, mlx_path, expert=None):
+        m = re.match(
+            r"^model\.layers\.(\d+)\.mlp\.switch_mlp\."
+            r"(gate_proj|up_proj|down_proj)$", mlx_path)
+        if m:
+            e = f"experts.{expert}." if expert is not None else "experts."
+            return f"model.language_model.layers.{m.group(1)}.mlp.{e}{m.group(2)}"
+        m = re.match(r"^model\.layers\.(\d+)\.(.+)$", mlx_path)
+        if m:
+            return f"model.language_model.layers.{m.group(1)}.{m.group(2)}"
+        return mlx_path + ".weight"
+
+    def mask_and_cache(self, args, idx, h, mx):
+        from mlx_lm.layers.attention import create_attention_mask
+        from mlx_lm.layers.recurrent import create_ssm_mask
+        from mlx_lm.models.cache import ArraysCache, CacheList, KVCache
+        if idx < len(args.layer_types) and args.layer_types[idx] == "full_attention":
+            return create_attention_mask(h, None), CacheList(KVCache(), KVCache())
+        n = 4 if (idx + 1) in args.ple_layer_ids else 2
+        return create_ssm_mask(h, None), ArraysCache(n)
+
+    def layer_extra(self, args, idx, h, ids_chunk):
+        from mlx_lm.layers.recurrent import create_ssm_mask
+        return {"conv_mask": create_ssm_mask(h, None), "ids": ids_chunk}
+
+
 PROFILES: Dict[str, CaptureProfile] = {}
-for _cls in (NemotronHPuzzleProfile, Qwen35Profile, FlintProfile):
+for _cls in (NemotronHPuzzleProfile, Qwen35Profile, FlintProfile, Qwen4ExpProfile):
     _inst = _cls()
     for _mt in _inst.model_types:
         PROFILES[_mt] = _inst
@@ -418,6 +636,11 @@ def capture(profile: CaptureProfile, src: Path, args) -> int:
     import mlx.nn as nn
 
     margs = profile.load_args(src)
+    if args.no_ple:
+        # The reference table treats the n-gram table as uniform 3-bit (no
+        # imatrix) and the PLE projections as imatrix-fallback, so the PLE
+        # forward is not needed for the imatrix.
+        margs.ple_layer_ids = []
     pattern = getattr(margs, "hybrid_override_pattern", None) or []
     n_layers = len(pattern) or getattr(margs, "num_hidden_layers", 40)
     if args.max_layer is not None:
@@ -433,14 +656,10 @@ def capture(profile: CaptureProfile, src: Path, args) -> int:
                           {k: s for k, s in wm.items() if k in profile.static_keys()}, mx)
     embed_mod, norm_mod, head_mod = profile.build_static(margs, mx, nn)
     embed_key = next(k for k in static_raw if "embed" in k)
-    norm_key = next(k for k in static_raw if "norm" in k and "embed" not in k)
     head_key = next(k for k in static_raw if "lm_head" in k)
-    embed_mod.load_weights([("weight", static_raw[embed_key])], strict=False)
-    norm_w = static_raw[norm_key]
-    if hasattr(profile, "sanitize_static"):
-        norm_w = profile.sanitize_static(norm_key, norm_w)
-    norm_mod.load_weights([("weight", norm_w)], strict=False)
-    head_mod.load_weights([("weight", static_raw[head_key])], strict=False)
+    norm_key = next(k for k in static_raw if "norm" in k and "embed" not in k and k != head_key)
+    profile.load_static(embed_mod, norm_mod, head_mod, static_raw,
+                        embed_key, norm_key, head_key)
     del static_raw
     mx.eval(embed_mod.parameters(), norm_mod.parameters(), head_mod.parameters())
     print("[init] static modules loaded", flush=True)
@@ -579,7 +798,8 @@ def capture(profile: CaptureProfile, src: Path, args) -> int:
     register(head_mod, "lm_head")
     print(f"[hook] static registered ({len(hook_by_id)})", flush=True)
 
-    H = [embed_mod(ids[i:i + 1]) for i in range(n_rows)]
+    H = [profile.expand_initial(margs, embed_mod(ids[i:i + 1]), mx)
+             for i in range(n_rows)]
     mx.eval(*H)
 
     # ---- one layer resident at a time ------------------------------------
@@ -597,16 +817,18 @@ def capture(profile: CaptureProfile, src: Path, args) -> int:
 
     t_start = time.time()
     for i in range(start_layer, n_layers):
-        raw = load_raw(src, wm, {
-            k: s for k, s in wm.items() if k.startswith(profile.layer_key_prefix(i))
-        }, mx)
+        layer_keys = {k: s for k, s in wm.items() if k.startswith(profile.layer_key_prefix(i))}
+        if hasattr(profile, "layer_keys_to_load"):
+            layer_keys = profile.layer_keys_to_load(i, layer_keys)
+        raw = load_raw(src, wm, layer_keys, mx)
         mapped = profile.map_layer(raw, i)
         del raw
         block = profile.build_layer(margs, i)
-        # Strip full module paths to layer-relative keys and verify EVERY
-        # parameter leaf was loaded (strict=False skips silently; a tail-only
-        # check misses full-path mismatches -- see load_layer_weights).
+        extra_loaded = set()
+        if hasattr(profile, "load_heavy_layer"):
+            extra_loaded = profile.load_heavy_layer(block, src, wm, i, mx) or set()
         _, unmatched = load_layer_weights(block, mapped, profile.module_prefix(i))
+        unmatched = [k for k in unmatched if k not in extra_loaded]
         del mapped
         if unmatched:
             sys.exit(
@@ -617,9 +839,11 @@ def capture(profile: CaptureProfile, src: Path, args) -> int:
         register(block, profile.module_prefix(i))
 
         new_H = []
+        ids_chunk = ids[i:i + 1]
         for h in H:
             mask, cache = profile.mask_and_cache(margs, i, h, mx)
-            new_H.append(block(h, mask=mask, cache=cache))
+            extra = profile.layer_extra(margs, i, h, ids_chunk)
+            new_H.append(block(h, mask=mask, cache=cache, **extra))
         mx.eval(*new_H)
         H = new_H
         print(f"[layer {i:3d}] done | hooked={len(hook_by_id)}", flush=True)
@@ -728,6 +952,12 @@ def main() -> None:
     ap.add_argument("--dump-logprobs", default=None,
                     help="also dump BF16 teacher log-softmax rows (npz: rows / "
                          "logprobs / ce) for eval_kl_top1_split.py --ref")
+    ap.add_argument("--no-ple", action="store_true",
+                    help="disable the n-gram PLE layer during capture. The "
+                         "reference table (ref/component_table.yaml) treats the "
+                         "n-gram table as uniform 3-bit (no imatrix) and the PLE "
+                         "projections as imatrix-fallback, so the PLE forward is "
+                         "not needed for the imatrix.")
     args = ap.parse_args()
 
     src = Path(args.source)

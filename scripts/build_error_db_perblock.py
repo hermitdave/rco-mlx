@@ -225,6 +225,20 @@ def main():
         skip_substrings = tuple(
             s for s in SKIP_SUBSTRINGS if s not in ("embed_tokens", "lm_head")
         )
+    # Per-key treatment comes from the component reference table when the
+    # model has an entry; the table is consulted FIRST (before any imatrix/RCO
+    # work). bf16/uniform/skip components are excluded from the RCO error-db;
+    # rco components (imatrix True or fallback) are included. Models without a
+    # table entry fall back to the hardcoded skip lists below.
+    from rco_mlx.component_table import ComponentTable
+    _table = ComponentTable.load()
+    _in_table = args.model_type in _table._models
+
+    def _skip_key(key: str) -> bool:
+        if _in_table:
+            r = _table.rule_for(args.model_type, key)
+            return r["treatment"] != "rco"  # bf16/uniform/skip -> not RCO
+        return is_skipped(key, skip_substrings)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     ckpt_path = out_path.with_suffix(".checkpoint.json")
 
