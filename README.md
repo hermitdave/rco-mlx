@@ -454,6 +454,13 @@ Smoke result (2026-12-07): klein-4B @ 4.0 bpw pool (65×3-bit, 35×4-bit;
 4.60 bpw whole-transformer), 2.23 GB vs 7.75 GB BF16 transformer;
 512²/4-step mflux generation at PSNR 26.9 dB vs BF16 (same seed).
 
+Head-to-head vs the mlx-community 4-bit (same seed): RCO 4.5 pool
+PSNR 27.9 dB / noise-probe relRMSE 0.326 vs community 24.9 dB / 0.382 —
+RCO wins on fidelity (exact globals + text encoder), the community
+quant wins total footprint (4.3 GB, quantized text encoder). Full
+evaluation (weights, sizes, noise prediction, rollout):
+`scripts/eval_flux2_quants.py`, `references/flux2-rco-vs-mlx-community-eval.md`.
+
 ---
 
 ## License

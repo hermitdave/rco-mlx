@@ -1,0 +1,106 @@
+# Flux2 Klein quants evaluated: rco-mlx vs mlx-community 4-bit
+
+Branch: `feat/flux2-diffusers-rco` · Harness: `scripts/eval_flux2_quants.py`
+(machine-readable results: `work/flux2_quant_eval.json`,
+`work/flux2_image_metrics.json`; side-by-side: `work/flux2_side_by_side.png`)
+
+Checkpoint: FLUX.2-klein-4B. Arms:
+
+| Arm | Scope |
+|---|---|
+| BF16 | reference (diffusers layout) |
+| RCO 4.0 pool | 100 DiT block linears, DP mixed 3/4-bit (65/35), globals + text encoder BF16 |
+| RCO 4.5 pool | same pool, uniform 4-bit outcome (DP @ 4.5 eff. bpw) |
+| mlx-community 4-bit | uniform 4-bit on **all** DiT linears (109, incl. globals) **and** the Qwen3 text encoder (253 tensors) |
+
+## 1. Size / effective bpw (from shard headers)
+
+| | Transformer | Text encoder | Whole pipeline* |
+|---|---|---|---|
+| BF16 | 7.22 GiB | 7.49 GiB | ~14.9 GiB |
+| RCO 4.0 pool | 2.08 GiB (4.60 bpw whole-TF; 4.00 pool) | 7.49 GiB BF16 | ~9.7 GiB |
+| RCO 4.5 pool | 2.29 GiB (5.08 bpw whole-TF; 4.50 pool) | 7.49 GiB BF16 | ~9.9 GiB |
+| mlx-community 4-bit | 2.03 GiB (4.50 bpw whole-TF) | 2.11 GiB (4.50 bpw) | ~4.3 GiB |
+
+\* transformer + text encoder + VAE (0.16 GiB). RCO rows materialize the
+BF16 text encoder; the community quant's total-footprint advantage is
+entirely the text encoder, not the DiT (its transformer is in fact the
+smallest only because the globals are quantized too).
+
+## 2. Weight-space error vs BF16 (dequantized, global relMSE→relRMSE)
+
+| | DiT pool (100) | DiT globals (9) | All DiT 2-D (109) | Text encoder |
+|---|---|---|---|---|
+| RCO 4.0 pool | 0.1550 | 0 (exact) | 0.1525 | 0 (exact) |
+| RCO 4.5 pool | 0.0939 | 0 (exact) | 0.0924 | 0 (exact) |
+| mlx-community | 0.0939 | 0.0920 | 0.0938 | 0.0924 |
+
+RCO 4.5 and mlx-community pool errors are identical per projection type —
+expected, since both are the same uniform 4-bit/group-64 affine grid on
+the pool; this cross-validates the dequantization/measurement path. The
+arms differ only in scope: mlx-community additionally quantizes the 9
+globals and the whole text encoder.
+
+## 3. Image fidelity vs BF16 (mflux, same prompt/seed, 512², 4 steps)
+
+Prompt: "a red barn in a field at dusk, photorealistic", seed 42.
+
+| Arm | PSNR vs BF16 | MAE (0–255) | RMSE | cosine |
+|---|---|---|---|---|
+| RCO 4.5 pool | **27.91 dB** | **5.37** | 10.26 | 0.9902 |
+| RCO 4.0 pool | 26.93 dB | 6.85 | 11.48 | 0.9883 |
+| mlx-community 4-bit | 24.95 dB | 8.56 | 14.43 | 0.9838 |
+
+All four images (incl. BF16) are coherent and same-composition (visual
+check of the side-by-side). RCO 4.0 loses one semantic detail (front
+X-door); RCO 4.5 is visually closest to BF16. The community quant is
+worst *despite* its DiT pool matching RCO 4.5 in weight error — the gap
+comes from its extra quantization scope (globals + text encoder).
+
+## 4. Diffusion-specific: noise-prediction error (torch Diffusers, MPS)
+
+One-step velocity/noise prediction vs BF16 at each scheduled timestep
+(same initial latent, same BF16 prompt embeds for every arm — DiT
+isolated), and final-latent error after the full 4-step rollout:
+
+| Arm | Probe relRMSE (mean) | Probe cos (worst t) | Rollout latent relRMSE | Rollout cos |
+|---|---|---|---|---|
+| RCO 4.5 pool | **0.326** | 0.861 | **0.369** | 0.931 |
+| mlx-community (DiT only) | 0.382 | 0.806 | 0.395 | 0.921 |
+| RCO 4.0 pool | 0.457 | 0.806 | 0.628 | 0.800 |
+
+Per-timestep probe relRMSE peaks at the third timestep (t≈884) for every
+arm — mid-trajectory predictions are the most quant-sensitive. Even with
+identical BF16 conditioning, mlx-community's DiT is worse than RCO 4.5,
+consistent with its quantized globals (modulations/embedders enter every
+block). RCO 4.0's rollout error (0.628) is disproportionate to its image
+PSNR — trajectory compounding punishes the 3-bit tensors more than
+weight-space relMSE (0.155) suggests. This is the quantitative case for
+the Phase-2 Hessian-weighted error DB: weight-space RTN ranking does not
+predict noise-space sensitivity.
+
+Text-encoder conditioning (mlx-community TE vs BF16 TE, same prompt):
+prompt-embed relRMSE 0.115, cosine 0.9959. Small in embedding space, but
+it shifts every denoising step in the full-system image result above.
+
+## 5. Conclusions
+
+**Fact.** On this prompt/seed, RCO DiT-only quants beat the
+mlx-community 4-bit on image fidelity and noise prediction at comparable
+DiT budgets, because exact globals (and exact text encoder) matter more
+than the last bit of pool precision. mlx-community wins total footprint
+(4.3 GiB vs ~9.8 GiB materialized) solely by quantizing the text encoder.
+
+**Inference.** The strongest artifact would combine both scopes: RCO DiT
+allocation (exact globals) + a quantized Qwen3 text encoder. The TE is a
+standard Qwen3 LLM, so the existing rco-mlx LLM path (or grafting the
+community TE weights) can supply it; expected total ≈ 4.4 GiB at
+RCO-4.5-class fidelity. Not yet built or measured — treat as a proposal,
+not a result.
+
+**Limitations.** Single prompt/seed for images; single latent/prompt for
+noise probes; 512²/4-step distilled schedule only. Generation measured
+through mflux, noise through torch Diffusers — both execute the same
+weight-only dequant arithmetic (bf16 scales), but a multi-prompt paired
+sweep (like the MACaQ v2 harness) is needed before ranking arms beyond
+this pilot.
