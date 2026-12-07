@@ -82,12 +82,33 @@ def install_manifest_patch(manifest: dict):
     original = Flux2Initializer._apply_weights
 
     def patched(model, weights, quantize):
+        import mlx.nn as nn
+        from mlx.utils import tree_flatten
+
         n = apply_manifest_quantization(model.transformer, manifest)
         print(f"[rco-mflux] quantized {n} transformer tensors per manifest")
+        stored_q = weights.meta_data.quantization_level
         for name in ("vae", "transformer", "text_encoder"):
             component_weights = weights.components.get(name)
-            if component_weights is not None:
-                getattr(model, name).update(component_weights, strict=False)
+            if component_weights is None:
+                continue
+            if name != "transformer":
+                # A component stored pre-quantized (e.g. a grafted
+                # mlx-community text encoder) must have its modules
+                # converted to Quantized* before the packed weights load,
+                # mirroring stock WeightApplier's stored_q branch.
+                flat = tree_flatten(component_weights)
+                if any(k.endswith(".scales") for k, _ in flat):
+                    if stored_q is None:
+                        raise ValueError(
+                            f"{name}: packed .scales weights but no stored quantization_level")
+                    print(f"[rco-mflux] quantizing {name} at stored {stored_q}-bit before load")
+                    nn.quantize(
+                        getattr(model, name),
+                        class_predicate=lambda p, m: hasattr(m, "to_quantized"),
+                        bits=int(stored_q),
+                    )
+            getattr(model, name).update(component_weights, strict=False)
         model.bits = int(round(manifest.get("achieved_bpw_pool", 4)))
 
     Flux2Initializer._apply_weights = staticmethod(patched)

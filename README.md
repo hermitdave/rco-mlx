@@ -457,9 +457,13 @@ Smoke result (2026-12-07): klein-4B @ 4.0 bpw pool (65×3-bit, 35×4-bit;
 Head-to-head vs the mlx-community 4-bit (same seed): RCO 4.5 pool
 PSNR 27.9 dB / noise-probe relRMSE 0.326 vs community 24.9 dB / 0.382 —
 RCO wins on fidelity (exact globals + text encoder), the community
-quant wins total footprint (4.3 GB, quantized text encoder). Full
-evaluation (weights, sizes, noise prediction, rollout):
-`scripts/eval_flux2_quants.py`, `references/flux2-rco-vs-mlx-community-eval.md`.
+quant wins total footprint (4.3 GB, quantized text encoder). A combined
+RCO-DiT + quantized-TE artifact ties the community quant in a
+10-prompt×2-seed sweep (18.28 vs 18.32 dB): the fidelity cost is the
+text-encoder quantization, not the DiT scope. Full evaluation (weights,
+sizes, noise prediction, rollout, sweep):
+`scripts/eval_flux2_quants.py`, `scripts/eval_flux2_sweep.py`,
+`references/flux2-rco-vs-mlx-community-eval.md`.
 
 ---
 

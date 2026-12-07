@@ -104,3 +104,44 @@ through mflux, noise through torch Diffusers — both execute the same
 weight-only dequant arithmetic (bf16 scales), but a multi-prompt paired
 sweep (like the MACaQ v2 harness) is needed before ranking arms beyond
 this pilot.
+
+## 6. Combined artifact + multi-prompt sweep (follow-up)
+
+Combined artifact built and materialized at
+`~/Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-mlxcTE` (4.6 GiB):
+RCO 4.5 DiT (exact globals) + mlx-community quantized text encoder.
+Verified by regenerating a sweep sample pixel-identically from the
+materialized copy. (Building it surfaced a loader requirement now fixed
+in `scripts/run_flux2_mflux.py`: pre-quantized non-transformer
+components must be module-quantized at their stored level before the
+packed weights load.)
+
+Sweep protocol (MACaQ v2): 10 prompts × seeds {42, 43} = 20 samples/arm,
+512², 4 steps, metrics vs BF16 at same prompt/seed. Means ± std:
+
+| Arm | PSNR dB | MAE | cos | LPIPS |
+|---|---|---|---|---|
+| RCO 4.5 pool | **19.84±2.09** | **15.02±4.15** | **0.964** | **0.179±0.046** |
+| mlx-community 4-bit | 18.32±2.01 | 19.71±4.40 | 0.949 | 0.232±0.056 |
+| Combined (RCO45 DiT + mlxc TE) | 18.28±1.98 | 19.53±4.29 | 0.950 | 0.226±0.054 |
+| RCO 4.0 pool | 17.60±2.05 | 21.36±5.52 | 0.941 | 0.266±0.067 |
+
+Paired vs mlx-community (same prompt/seed): RCO 4.5 wins 17/20 on both
+PSNR (+1.52±2.09 dB) and LPIPS (−0.053±0.053). Combined vs mlxc is a tie
+(PSNR diff −0.04±0.54 dB, 10/20 wins; LPIPS −0.006±0.018, 11/20).
+
+Decomposition: quantizing the text encoder (combined − RCO 4.5) costs
+−1.56±2.01 dB PSNR / +0.047 LPIPS; DiT globals exactness at fixed
+quantized TE (combined − mlxc) is ≈0. So the full-system fidelity gap
+in §3 is overwhelmingly the **text encoder**, not the DiT scope.
+
+**Revised conclusion.** The earlier inference that a combined artifact
+would keep RCO-class fidelity at community footprint is *not* supported:
+combined ≈ mlx-community on every image metric (its DiT-noise advantage
+in §4 was measured with BF16 conditioning and does not survive the
+quantized TE in the full system). The real choice is binary: BF16 text
+encoder (RCO 4.5 fidelity, ~9.9 GiB) or quantized text encoder
+(community-class fidelity, ~4.4 GiB). A genuinely better combined
+artifact would need a *better* TE quant than uniform 4-bit (e.g. RCO
+allocation over the Qwen3 TE with activation-weighted errors) — that is
+the remaining open item, not assembly.
