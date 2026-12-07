@@ -75,24 +75,42 @@ def apply_manifest_quantization(transformer, manifest: dict) -> int:
     return n
 
 
-def install_manifest_patch(manifest: dict):
-    """Monkeypatch Flux2Initializer._apply_weights; return the original."""
+def load_manifests(model_path: Path) -> dict[str, dict]:
+    """Discover per-component rco_allocation.json manifests under a model dir."""
+    out = {}
+    for comp in ("transformer", "text_encoder"):
+        p = Path(model_path) / comp / "rco_allocation.json"
+        if p.exists():
+            out[comp] = json.loads(p.read_text())
+    return out
+
+
+def install_manifest_patch(manifests):
+    """Monkeypatch Flux2Initializer._apply_weights; return the original.
+
+    `manifests` is either a single manifest dict (treated as the
+    transformer component, for back-compat) or {component: manifest}.
+    """
     from mflux.models.flux2.flux2_initializer import Flux2Initializer
 
+    if isinstance(manifests, dict) and "tensors" in manifests:
+        manifests = {"transformer": manifests}
     original = Flux2Initializer._apply_weights
 
     def patched(model, weights, quantize):
         import mlx.nn as nn
         from mlx.utils import tree_flatten
 
-        n = apply_manifest_quantization(model.transformer, manifest)
-        print(f"[rco-mflux] quantized {n} transformer tensors per manifest")
         stored_q = weights.meta_data.quantization_level
-        for name in ("vae", "transformer", "text_encoder"):
+        for name in ("transformer", "text_encoder", "vae"):
             component_weights = weights.components.get(name)
             if component_weights is None:
                 continue
-            if name != "transformer":
+            target = getattr(model, name)
+            if name in manifests:
+                n = apply_manifest_quantization(target, manifests[name])
+                print(f"[rco-mflux] {name}: quantized {n} tensors per manifest")
+            elif name != "transformer":
                 # A component stored pre-quantized (e.g. a grafted
                 # mlx-community text encoder) must have its modules
                 # converted to Quantized* before the packed weights load,
@@ -104,12 +122,13 @@ def install_manifest_patch(manifest: dict):
                             f"{name}: packed .scales weights but no stored quantization_level")
                     print(f"[rco-mflux] quantizing {name} at stored {stored_q}-bit before load")
                     nn.quantize(
-                        getattr(model, name),
+                        target,
                         class_predicate=lambda p, m: hasattr(m, "to_quantized"),
                         bits=int(stored_q),
                     )
-            getattr(model, name).update(component_weights, strict=False)
-        model.bits = int(round(manifest.get("achieved_bpw_pool", 4)))
+            target.update(component_weights, strict=False)
+        tf_manifest = manifests.get("transformer") or manifests.get("text_encoder") or {}
+        model.bits = int(round(tf_manifest.get("achieved_bpw_pool", 4)))
 
     Flux2Initializer._apply_weights = staticmethod(patched)
     return original
@@ -121,14 +140,14 @@ def generate(model_path: Path, prompt: str, seed: int, steps: int,
     from mflux.models.flux2.flux2_initializer import Flux2Initializer
     from mflux.models.flux2.variants.txt2img.flux2_klein import Flux2Klein
 
-    manifest_path = model_path / "transformer" / "rco_allocation.json"
+    manifests = load_manifests(model_path)
     original = None
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text())
-        original = install_manifest_patch(manifest)
-        print(f"[rco-mflux] manifest: {manifest_path} "
-              f"(pool {manifest.get('achieved_bpw_pool')} bpw, "
-              f"{len(manifest.get('tensors', {}))} quantized tensors)")
+    if manifests:
+        original = install_manifest_patch(manifests)
+        for comp, mf in sorted(manifests.items()):
+            print(f"[rco-mflux] {comp} manifest: {model_path / comp / 'rco_allocation.json'} "
+                  f"(pool {mf.get('achieved_bpw_pool')} bpw, "
+                  f"{len(mf.get('tensors', {}))} quantized tensors)")
     try:
         model = Flux2Klein(quantize=None, model_path=str(model_path))
     finally:

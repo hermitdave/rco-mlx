@@ -460,8 +460,11 @@ RCO wins on fidelity (exact globals + text encoder), the community
 quant wins total footprint (4.3 GB, quantized text encoder). A combined
 RCO-DiT + quantized-TE artifact ties the community quant in a
 10-prompt×2-seed sweep (18.28 vs 18.32 dB): the fidelity cost is the
-text-encoder quantization, not the DiT scope. Full evaluation (weights,
-sizes, noise prediction, rollout, sweep):
+text-encoder quantization, not the DiT scope. An activation-weighted
+RCO text encoder was tried next and was *worse* (17.46 dB; embed
+relRMSE 0.158 vs 0.122) — per-tensor allocation gains do not transfer
+downstream in this stack; BF16 scope decisions dominate. Full evaluation
+(weights, sizes, noise prediction, rollout, sweep):
 `scripts/eval_flux2_quants.py`, `scripts/eval_flux2_sweep.py`,
 `references/flux2-rco-vs-mlx-community-eval.md`.
 

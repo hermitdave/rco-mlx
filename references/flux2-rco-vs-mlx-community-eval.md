@@ -145,3 +145,35 @@ encoder (RCO 4.5 fidelity, ~9.9 GiB) or quantized text encoder
 artifact would need a *better* TE quant than uniform 4-bit (e.g. RCO
 allocation over the Qwen3 TE with activation-weighted errors) — that is
 the remaining open item, not assembly.
+
+## 7. RCO text encoder (activation-weighted): negative result
+
+The open item from §6 was attempted directly: RCO allocation over the
+Qwen3 TE with activation-weighted errors (`scripts/capture_te_hessians.py`
+→ `build_te_error_db.py` → `build_rco_te.py`).
+
+- Capture: per-input-channel mean-square activations at all 252 TE
+  linears over 2,813 prompt tokens (64 DiffusionDB prompts, production
+  chat-template tokenization). Channel weights are extremely skewed
+  (median max/mean ratio 266×), so the signal is real.
+- Allocation at matched 4.5 eff. bpw (embedding floored at 4-bit):
+  histogram {2-bit×1, 3-bit×2, 4-bit×248, 6-bit×2} — near-uniform.
+  Weighted objective improves only 2.5% vs uniform 4-bit
+  (9.34e-3 vs 9.58e-3) while *unweighted* error worsens 14%
+  (9.77e-3 vs 8.55e-3; the mlx-community TE measures 8.54e-3 here).
+- Downstream (10 sweep prompts): prompt-embed relRMSE 0.158 (RCO TE)
+  vs 0.122 (mlxc TE), cosine 0.9897 vs 0.9950 (`scripts/eval_te_embeds.py`).
+- Full-system sweep (combined2 = RCO45 DiT + RCO TE): PSNR 17.46±2.40,
+  LPIPS 0.265±0.074 — significantly *below* combined (mlxc TE):
+  paired PSNR diff −0.82±1.22 dB (5/20 wins), LPIPS +0.039±0.045 (3/20).
+
+**Conclusion.** Diagonal-Hessian weighting at tensor granularity does
+not transfer to downstream fidelity for this TE (per-token layernorm
+rescaling largely undoes channel-magnitude weighting, and 2,813 capture
+tokens overfit the tail channels the DP then downgrades). Together with
+§4 (DiT rollout) this is the consistent theme of this evaluation:
+**scope decisions (what stays BF16) dominate; per-tensor bit allocation
+buys ≤2–3% in proxy metrics and can be negative downstream.** The
+combined artifact of record remains §6's (mlxc TE graft). A better TE
+quant would need a downstream-aware sensitivity measure (e.g. noise-
+probe-driven per-tensor rankings), not activation magnitudes.

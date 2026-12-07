@@ -73,6 +73,7 @@ ARMS = {
     "rco40": REPO / "work/flux2-klein-rco-4bpw",
     "rco45": REPO / "work/flux2-klein-rco-45bpw",
     "combined": REPO / "work/flux2-klein-rco45-mlxcTE",
+    "combined2": REPO / "work/flux2-klein-rco45-rcoTE",
     "mlxc": HOME / "Projects/ml/models/FLUX.2-Klein-4B-4bit-mlxc-local",
 }
 
@@ -92,13 +93,12 @@ def load_arm(model_path: Path):
     from mflux.models.flux2.variants.txt2img.flux2_klein import Flux2Klein
 
     runner = _load_runner_module()
-    manifest_path = model_path / "transformer" / "rco_allocation.json"
+    manifests = runner.load_manifests(model_path)
     original = None
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text())
-        original = runner.install_manifest_patch(manifest)
-        print(f"[sweep] manifest patch: {manifest_path} "
-              f"(pool {manifest.get('achieved_bpw_pool')} bpw)")
+    if manifests:
+        original = runner.install_manifest_patch(manifests)
+        for comp, mf in sorted(manifests.items()):
+            print(f"[sweep] {comp} manifest patch: pool {mf.get('achieved_bpw_pool')} bpw")
     try:
         model = Flux2Klein(quantize=None, model_path=str(model_path))
     finally:
