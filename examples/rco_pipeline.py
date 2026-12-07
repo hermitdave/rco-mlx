@@ -123,6 +123,104 @@ def introspect_model(source_dir: Path, group_spec: str | None = None, model_adap
     return layer_names, param_counts, groups
 
 
+def identify_structure(source: Path, model_type: str, model_adapter=None,
+                        table=None, verbose: bool = True) -> dict:
+    """Initial-phase scan using the reference table.
+
+    Identifies the model's coarse layout and any previous-quant artifacts
+    BEFORE the imatrix/error-db work, so the PLE / separate-shard components
+    are recognized up front (e.g. the n-gram PLE table is not imatrix material
+    and lives in its own shard(s)).
+
+    Prints a summary and returns a dict with the identified structure:
+      keys, by_treatment, separate_shard_keys, needs_imatrix_keys,
+      bf16_keys, previous_quants (detected quantized artifacts).
+    """
+    from rco_mlx.component_table import ComponentTable
+    if table is None:
+        table = ComponentTable.load()
+    import time
+    t0 = time.perf_counter()
+    family_matched = table.has_model(model_type)
+
+    # Collect weight keys (from the index, else shard headers).
+    index_path = source / "model.safetensors.index.json"
+    keys = []
+    if index_path.exists():
+        keys = list(json.loads(index_path.read_text())["weight_map"].keys())
+    else:
+        shards = sorted(source.glob("*.safetensors"))
+        if shards:
+            from safetensors import safe_open
+            with safe_open(str(shards[0]), framework="pt", device="cpu") as f:
+                keys = list(f.keys())
+
+    by_treatment = {}
+    separate_shard_keys = []
+    needs_imatrix_keys = []
+    bf16_keys = []
+    for k in keys:
+        if not (k.endswith(".weight") or ".scales" in k or ".biases" in k):
+            continue
+        treat = table.rule_for(model_type, k)["treatment"]
+        by_treatment[treat] = by_treatment.get(treat, 0) + 1
+        if table.is_separate_shard(model_type, k):
+            separate_shard_keys.append(k)
+        if table.needs_imatrix(model_type, k):
+            needs_imatrix_keys.append(k)
+        if table.is_bf16(model_type, k):
+            bf16_keys.append(k)
+
+    # Detect previous-quant artifacts: quantized weight keys (.scales/.zero_points)
+    # or a quant index / metadata present in the dir.
+    quant_keys = [k for k in keys if k.endswith((".scales", ".zero_points"))]
+    prev_quants = []
+    if quant_keys:
+        prev_quants.append({
+            "kind": "quantized_weights",
+            "n_keys": len(quant_keys),
+            # recognize the PLE's separate shard inside a previous quant, if present
+            "ple_separate_shard": any(
+                table.is_separate_shard(model_type, k) for k in quant_keys
+            ),
+        })
+    if (source / "quantize.json").exists() or (source / "quantization.json").exists():
+        prev_quants.append({"kind": "quant_metadata"})
+
+    if verbose:
+        struct = table.structure_for(model_type)
+        print(f"  [identify] model_type={model_type}  keys={len(keys)}  "
+              f"family matched: {'YES' if family_matched else 'NO'}  "
+              f"({time.perf_counter()-t0:.2f}s)")
+        if not family_matched:
+            print("  [identify]   NOTE: family not in table -> using permissive "
+                  "defaults; add this type's entry to the table after its first "
+                  "quant is validated.")
+        if struct:
+            for sr in struct.get("separate_shards", []):
+                print(f"  [identify]   separate shard: {sr.get('pattern')} "
+                      f"({sr.get('shard_count','?')} tensors, imatrix={sr.get('imatrix')})")
+        print(f"  [identify]   by treatment: {by_treatment}")
+        print(f"  [identify]   needs imatrix: {len(needs_imatrix_keys)} keys | "
+              f"bf16: {len(bf16_keys)} keys | separate-shard: {len(separate_shard_keys)} keys")
+        if prev_quants:
+            print(f"  [identify]   previous quants detected: {prev_quants}")
+        else:
+            print(f"  [identify]   no previous quant artifacts detected")
+
+    return {
+        "model_type": model_type,
+        "n_keys": len(keys),
+        "family_matched": family_matched,
+        "elapsed_s": round(time.perf_counter() - t0, 4),
+        "by_treatment": by_treatment,
+        "separate_shard_keys": separate_shard_keys,
+        "needs_imatrix_keys": needs_imatrix_keys,
+        "bf16_keys": bf16_keys,
+        "previous_quants": prev_quants,
+    }
+
+
 # ---------------------------------------------------------------------------
 # Step 2: build error_db (self-contained, GPTQ-based)
 # ---------------------------------------------------------------------------
@@ -775,6 +873,7 @@ def stream_quantize(
     group_size_map: dict[str, int] | None = None,
     clip_map: dict[str, float] | None = None,
     imatrix_path: Path | None = None,
+    imatrix_raw_path: Path | None = None,
     per_group_clip: bool = False,
     lsq_refit: bool = False,
     clip_grid=PER_GROUP_CLIP_GRID,
@@ -852,6 +951,16 @@ def stream_quantize(
             "search. An unweighted search is measured to be WORSE than the "
             "per-tensor clip (OLMoE @2.5 KL 0.559 vs 0.508). Pass "
             "--imatrix/--imatrix-repo/--build-imatrix."
+        )
+
+    imatrix_raw = None
+    if lsq_refit and imatrix_raw_path is not None:
+        from rco_mlx.imatrix import Imatrix as _ImatrixRaw
+
+        imatrix_raw = _ImatrixRaw(imatrix_raw_path)
+        print(
+            f"[quant] per-expert imatrix (raw): "
+            f"{len(imatrix_raw.tensor_names())} tensors"
         )
 
     cfg = allocation_to_config(
@@ -1085,20 +1194,87 @@ def stream_quantize(
                     elif tensor.ndim == 3:
                         # Stacked MoE expert tensor: quantize ALL experts in batch
                         E, H, I = tensor.shape
-                        flat = tensor.reshape(E * H, I)
-                        if per_group_clip and imatrix is not None:
-                            # Per-group search is implemented for 2D tensors
-                            # (per-expert HF keys). Stacked 3D tensors would
-                            # need per-expert column weights; fall back to the
-                            # per-tensor clip rather than silently skipping.
-                            n_3d_skipped += 1
-                        w_flat_np = _apply_clip(flat.float().numpy(), q_gs, q_clip)
-                        w_flat = mx.array(w_flat_np)
-                        q_flat, scales_flat, biases_flat = mx.quantize(
-                            w_flat, bits=bits, group_size=q_gs, mode=quant_mode
+                        col_w = (
+                            _imatrix_col_weights(imatrix, key, I)
+                            if imatrix is not None and (per_group_clip or lsq_refit)
+                            else None
                         )
-                        mx.eval(q_flat, scales_flat, biases_flat)
-                        q_stacked = np.array(q_flat).reshape(E, H, -1).astype(np.uint32)
+                        if lsq_refit and col_w is not None:
+                            # oQe-style weighted search + LSQ refit over the
+                            # flattened [E*H, I] stack: rows are independent,
+                            # so the fused column weights apply to every
+                            # expert row-group exactly as in the 2D path.
+                            # With a raw per-expert imatrix, each expert (and
+                            # gate/up half) uses its own column weights.
+                            from rco_mlx.weighted_affine import weighted_affine_quantize
+
+                            if imatrix_raw is not None and ".experts." in key:
+                                is_gate_up = key.endswith("experts.gate_up_proj")
+                                qs, ss, bs = [], [], []
+                                for e in range(E):
+                                    if is_gate_up:
+                                        cg = _imatrix_col_weights(
+                                            imatrix_raw,
+                                            key.replace(".experts.gate_up_proj", f".experts.{e}.gate_proj"),
+                                            I,
+                                        )
+                                        cu = _imatrix_col_weights(
+                                            imatrix_raw,
+                                            key.replace(".experts.gate_up_proj", f".experts.{e}.up_proj"),
+                                            I,
+                                        )
+                                        q1, s1, b1 = weighted_affine_quantize(
+                                            tensor[e, : H // 2].float().numpy(),
+                                            cg if cg is not None else col_w, bits, q_gs,
+                                        )
+                                        q2, s2, b2 = weighted_affine_quantize(
+                                            tensor[e, H // 2:].float().numpy(),
+                                            cu if cu is not None else col_w, bits, q_gs,
+                                        )
+                                        qs.append(np.concatenate([q1, q2], axis=0))
+                                        ss.append(np.concatenate([s1, s2], axis=0))
+                                        bs.append(np.concatenate([b1, b2], axis=0))
+                                    else:
+                                        ce = (
+                                            _imatrix_col_weights(
+                                                imatrix_raw,
+                                                key.replace(".experts.down_proj", f".experts.{e}.down_proj"),
+                                                I,
+                                            )
+                                            if key.endswith(".experts.down_proj")
+                                            else None
+                                        )
+                                        q_e, s_e, b_e = weighted_affine_quantize(
+                                            tensor[e].float().numpy(),
+                                            ce if ce is not None else col_w, bits, q_gs,
+                                        )
+                                        qs.append(q_e)
+                                        ss.append(s_e)
+                                        bs.append(b_e)
+                                q_stacked = np.stack(qs).astype(np.uint32)
+                                scales_flat = np.concatenate(ss, axis=0)
+                                biases_flat = np.concatenate(bs, axis=0)
+                            else:
+                                q_flat, scales_flat, biases_flat = weighted_affine_quantize(
+                                    tensor.float().numpy().reshape(E * H, I), col_w, bits, q_gs
+                                )
+                                q_stacked = q_flat.reshape(E, H, -1).astype(np.uint32)
+                            n_lsq += 1
+                        else:
+                            if per_group_clip and imatrix is not None:
+                                # Per-group search is implemented for 2D tensors
+                                # (per-expert HF keys). Stacked 3D tensors would
+                                # need per-expert column weights; fall back to the
+                                # per-tensor clip rather than silently skipping.
+                                n_3d_skipped += 1
+                            flat = tensor.reshape(E * H, I)
+                            w_flat_np = _apply_clip(flat.float().numpy(), q_gs, q_clip)
+                            w_flat = mx.array(w_flat_np)
+                            q_flat, scales_flat, biases_flat = mx.quantize(
+                                w_flat, bits=bits, group_size=q_gs, mode=quant_mode
+                            )
+                            mx.eval(q_flat, scales_flat, biases_flat)
+                            q_stacked = np.array(q_flat).reshape(E, H, -1).astype(np.uint32)
                         weight_key = mlx_key if mlx_key.endswith(".weight") else mlx_key + ".weight"
                         results[weight_key] = torch.from_numpy(q_stacked)
 
@@ -1526,6 +1702,16 @@ def main():
                          "Needed because the error-DB builder skips lm_head, so "
                          "it never becomes an allocation group and would "
                          "otherwise fall back to the 4-bit default.")
+    ap.add_argument("--lm-head-bits", type=int, default=None,
+                    help="With --quantize-embeddings, force this bitwidth for "
+                         "lm_head only (embed_tokens keeps --embedding-bits). "
+                         "oQ-style: lm_head at 6-bit frees budget for 8-bit boosts.")
+    ap.add_argument("--attention-bits", type=int, default=None,
+                    help="Force this bitwidth for attention projections "
+                         "(linear_attn in/out proj, self_attn q/k/v/o, indexer). "
+                         "Defaults to 8 for qwen4_exp: fused attention tensors "
+                         "otherwise fall back to the 4-bit default because they "
+                         "are not allocation-group representatives.")
     ap.add_argument("--quantize-mtp", action="store_true",
                     help="Quantize the MTP (multi-token prediction) head weights "
                          "at the default bitwidth instead of keeping them BF16. "
@@ -1552,6 +1738,9 @@ def main():
     ap.add_argument("--imatrix", default=None,
                     help="Path to a GGUF imatrix file or local .npz; weights the "
                          "error DB per input column by activation importance")
+    ap.add_argument("--imatrix-raw", default=None,
+                    help="Path to raw per-expert imatrix .npz; used for stacked "
+                         "expert LSQ refit (per-expert column weights)")
     ap.add_argument("--imatrix-repo", default=None,
                     help="HF repo to check for a published imatrix first "
                          "(preferred over building one locally)")
@@ -1659,6 +1848,16 @@ def main():
         model_adapter.bind_source(source)
 
     quantize_embeddings = bool(getattr(model_adapter, "quantize_embeddings", False))
+
+    # --- Initial phase: identify structure + previous quants via the table ---
+    # Before imatrix/error-db work, recognize the coarse layout (PLE table in
+    # its own shard, not imatrix material) and any previous-quant artifacts, so
+    # the imatrix pass and error-db know what to skip/handle.
+    _mt = getattr(model_adapter, "model_type", "default")
+    try:
+        identify_structure(source, _mt, model_adapter)
+    except Exception as _e:  # noqa: BLE001 - identification must not block the run
+        print(f"  [identify] WARNING: structure scan failed ({_e}); continuing")
 
     # --- Step 1: introspect ---
     print("[1/5] introspecting model …")
@@ -1913,6 +2112,19 @@ def main():
 
         if args.quantize_mtp and args.mtp_bits:
             _is_mtp = _mtp_key_fn(model_adapter)
+            # build_error_db_perblock has no --quantize-mtp flag, so sidecar
+            # MTP keys never enter the allocation table. Add them explicitly
+            # before the forced-width override.
+            source_keys: list[str] = []
+            for shard in sorted(source.glob("*.safetensors")):
+                with safe_open(str(shard), framework="pt", device="cpu") as f:
+                    source_keys.extend(f.keys())
+            for k in source_keys:
+                if _is_mtp(k) and _is_quantizable(
+                    k, quantize_embeddings=quantize_embeddings,
+                    quantize_mtp=True, is_mtp=_is_mtp,
+                ) and k not in assignment:
+                    assignment[k] = args.default_bits
             mtp_keys = [k for k in assignment if _is_mtp(k)]
             n_over = len(mtp_keys)
             for k in mtp_keys:
@@ -1935,6 +2147,52 @@ def main():
             if n_over:
                 print(f"  embedding override: {n_over} tensors "
                       f"-> {args.embedding_bits}-bit")
+
+        if getattr(args, "lm_head_bits", None):
+            n_over = 0
+            for k in list(assignment):
+                if k == "lm_head" or k.endswith(".lm_head"):
+                    assignment[k] = int(args.lm_head_bits)
+                    n_over += 1
+            if n_over:
+                print(f"  lm_head override: {n_over} tensors "
+                      f"-> {args.lm_head_bits}-bit")
+
+        _attn_bits = args.attention_bits
+        if _attn_bits is None and args.model_type == "qwen4_exp":
+            _attn_bits = 8
+        if _attn_bits:
+            def _is_attn(k):
+                return any(s in k for s in (
+                    "linear_attn.in_proj", "linear_attn.out_proj",
+                    "self_attn.q_proj", "self_attn.k_proj",
+                    "self_attn.v_proj", "self_attn.o_proj", "indexer.",
+                ))
+
+            _src_keys = []
+            for shard in sorted(source.glob("*.safetensors")):
+                with safe_open(str(shard), framework="pt", device="cpu") as f:
+                    _src_keys.extend(f.keys())
+            _is_mtp_fn = _mtp_key_fn(model_adapter)
+            n_over = n_add = 0
+            for k in _src_keys:
+                if not _is_attn(k):
+                    continue
+                if not _is_quantizable(
+                    k, quantize_embeddings=quantize_embeddings,
+                    quantize_mtp=True, is_mtp=_is_mtp_fn,
+                ):
+                    continue
+                mk = model_adapter.map_key_to_mlx(k) if model_adapter is not None else k
+                if mk is None:
+                    continue
+                if mk not in assignment:
+                    n_add += 1
+                assignment[mk] = int(_attn_bits)
+                n_over += 1
+            if n_over:
+                print(f"  attention override: {n_over} tensors "
+                      f"-> {_attn_bits}-bit (added {n_add} missing)")
 
         if args.uniform_bits:
             # Force one width on every RCO-managed module. This is the only way
@@ -1977,7 +2235,10 @@ def main():
                 if _is_expert(name) and name not in assignment:
                     assignment[name] = expert_bits
             for k in list(assignment.keys()):
-                if _is_expert(k):
+                # The MTP head carries its own forced width (--mtp-bits); the
+                # uniform expert rule must not pull it back to the expert
+                # bitwidth (it lives under an `experts` path).
+                if _is_expert(k) and not k.startswith("mtp."):
                     assignment[k] = expert_bits
         elif args.expert_allocation == "per-projection":
             fallback = uniform_expert_bits(args.target_bpw)
@@ -2081,7 +2342,8 @@ def main():
         source, output, assignment, args.group_size,
         model_adapter=model_adapter, quant_mode=args.quant_mode,
         group_size_map=group_size_map or None, clip_map=clip_map or None,
-        imatrix_path=imatrix_path, per_group_clip=args.per_group_clip,
+        imatrix_path=imatrix_path, imatrix_raw_path=args.imatrix_raw,
+        per_group_clip=args.per_group_clip,
         lsq_refit=args.lsq_refit,
         clip_grid=clip_grid, clip_max_bits=args.clip_max_bits,
         hessian_dir=args.hessian_dir, scale_dtype=args.scale_dtype,
@@ -2110,7 +2372,7 @@ def main():
             # split for both. Skipping mtp.* leaves the head unloadable: fused
             # names plus scales/biases flattened to (E*out, in/gs).
             n_mtp = int(_tc.get("mtp_num_hidden_layers", 1) or 1)
-            prefixes = [f"language_model.model.layers.{l}.mlp" for l in range(num_layers)]
+            prefixes = [f"model.layers.{l}.mlp" for l in range(num_layers)]
             prefixes += [f"mtp.layers.{l}.mlp" for l in range(n_mtp)]
             for prefix in prefixes:
                 for suffix in [".weight", ".scales", ".biases"]:

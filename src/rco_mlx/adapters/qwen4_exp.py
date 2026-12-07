@@ -122,6 +122,15 @@ class Qwen4ExpAdapter(ModelAdapter):
             prefixes = [p for p in prefixes if p != 'mtp']
         return prefixes
 
+    # Set by --quantize-embeddings; the base MoE path leaves embeddings BF16.
+    quantize_embeddings = False
+
+    def mlx_model_type(self) -> Optional[str]:
+        # The emitted config must name the package mlx_lm dispatches on.
+        # Without this the source `qwen4_moe` is written into config.json
+        # and `mlx_lm.load` fails with "Model type qwen4_moe not supported".
+        return "qwen4_exp"
+
     def load_calibration(
         self,
         source_dir: Path,
@@ -135,9 +144,21 @@ class Qwen4ExpAdapter(ModelAdapter):
 
     def map_key_to_mlx(self, key: str) -> Optional[str]:
         mlx = key
-        if mlx.startswith("model."):
-            mlx = mlx[len("model."):]
-        mlx = mlx.replace("language_model.layers", "language_model.model.layers")
+        # HF nests the trunk as model.language_model.layers.N; this mlx_lm
+        # build keeps it flat at model.layers.N. The previous rewrite
+        # emitted `language_model.model.layers`, an attribute path this
+        # model class does not have.
+        if mlx.startswith("model.language_model."):
+            mlx = "model." + mlx[len("model.language_model."):]
+        elif mlx.startswith("language_model.model."):
+            # The pipeline's shard loop pre-rewrites the HF prefix to this
+            # form before calling us; normalize to the same flat MLX path.
+            mlx = "model." + mlx[len("language_model.model."):]
+        elif mlx.startswith("model.visual."):
+            mlx = "vision_tower." + mlx[len("model.visual."):]
+        # A leading `model.` is part of the MLX parameter path here -- do not
+        # strip it. (The old final branch did, which is why output keys came
+        # out as `layers.N...` and load_weights rejected every tensor.)
 
         if ".mlp.experts.down_proj" in mlx:
             mlx = mlx.replace(".mlp.experts.down_proj", ".mlp.experts.down_proj")

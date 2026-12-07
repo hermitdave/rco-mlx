@@ -157,6 +157,14 @@ def _hf_key_candidates(hf_key: str) -> Iterable[str]:
             yield hf_key.replace(new, old)
     if hf_key.startswith("model.language_model."):
         yield "language_model.model." + hf_key[len("model.language_model."):]
+    # MLX-format exports of nested families (e.g. LFM3) store the trunk under
+    # ``language_model.model.*`` while a local capture is keyed by the HF name
+    # ``model.*``. Without this direction the lookup resolves to nothing and
+    # both the error DB and the clip/LSQ search silently run unweighted.
+    if hf_key.startswith("language_model.model."):
+        yield "model." + hf_key[len("language_model.model."):]
+    if hf_key.startswith("language_model."):
+        yield hf_key[len("language_model."):]
     if hf_key == "lm_head.weight":
         yield "language_model.lm_head.weight"
 

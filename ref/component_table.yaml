@@ -1,0 +1,117 @@
+# Special-component quantization reference table.
+#
+# Consulted FIRST during quantization. For every weight key the quantizer looks
+# up the matching component pattern; the recorded treatment decides whether the
+# tensor is BF16-preserved, uniformly quantized (no RCO, no imatrix), skipped,
+# or RCO-with-imatrix. This is the single source of truth -- it replaces the
+# per-adapter hardcoded prefix tuples / skip substrings so the treatment is
+# explicit, reviewable, and looked up before any imatrix/RCO work.
+#
+# `imatrix: true`  -> needs an RCO imatrix entry (captured in the imatrix pass)
+# `imatrix: false` -> uniformly quantized, no imatrix needed
+# `imatrix: fallback` -> RCO, but a captured imatrix is optional; a missing
+#                       entry falls back to unweighted (RTN) quantization. Used
+#                       for small PLE projection tensors where running the PLE
+#                       forward just for their imatrix is not worth it.
+#
+# Pattern matching: the FIRST component whose `pattern` is a substring of the
+# (slash-normalized) weight key wins. Patterns are ordered most-specific-first.
+# Unmatched keys fall through to the model's `default`.
+#
+# Family confirmation: `ComponentTable.has_model(model)` / the `family_matched`
+# flag tell the initial phase whether the family is actually in this table (vs
+# silently using the permissive default). The initial phase prints
+# "family matched: YES/NO".
+#
+# Adding a new type: add its entry to the table ONLY after the first quant of
+# that type is validated -- validate the quant first, then record the structure
+# (separate shards / imatrix exclusions) the quant actually used.
+
+models:
+  qwen4_exp:
+    note: >-
+      Qwen4-Exp family (Qwen4-35B-A3B, Groot-65B-A6B, Agnes-3-Qwen). Hybrid
+      linear/attention, 256 experts top-10, and a 51B-parameter n-gram PLE
+      lookup table at layer 1 (128 shard tensors) that feeds a small projection.
+    # Structural facts used by the INITIAL phase (before imatrix/error-db) to
+    # identify the layout and any previous quants: which components live in
+    # their own shard(s), which are excluded from the imatrix, and how to
+    # recognize them. The per-key `components` treatment below is the RCO/BF16
+    # decision; this `structure` block is the coarse layout.
+    structure:
+      separate_shards:
+        - pattern: "ple.ple_embedding.ngram_embedding"
+          shard_glob: "*ngram_embedding.shard_*.weight"
+          shard_count: 128
+          imatrix: false
+          reason: >-
+            n-gram PLE table: stored as its own 128 shard tensors (separate
+            shard(s)), not needed for the imatrix. Skip in the imatrix pass;
+            quantize uniformly (3-bit g32).
+      bf16_components:
+        - "ple.conv1d"
+        - "ple.norm"
+        - "mlp.gate"
+        - "conv.conv"
+        - "conv1d"
+        - "mtp"
+        - "visual"
+        - "vision_tower"
+        - "embed_tokens"
+        - "lm_head"
+        - "norm"
+    components:
+      # The big one: the n-gram PLE lookup table. Uniform 3-bit / group 32,
+      # NOT RCO -- so it needs no imatrix and the imatrix pass never runs the
+      # 42 GB PLE forward for it.
+      - pattern: "ple.ple_embedding.ngram_embedding"
+        treatment: uniform
+        bits: 3
+        group: 32
+        imatrix: false
+        reason: "51B n-gram lookup table; uniform 3-bit g32, not RCO."
+      # PLE projections: the RCO PLE weights. Recorded as 4-bit by default
+      # (group 64) with imatrix-fallback -- no PLE forward needed for their
+      # imatrix. Overridable per model (a model's own entry replaces these)
+      # if a specific model/request wants a different treatment.
+      - pattern: "ple.key_proj"
+        treatment: rco
+        bits: 4
+        group: 64
+        imatrix: fallback
+      - pattern: "ple.value_proj"
+        treatment: rco
+        bits: 4
+        group: 64
+        imatrix: fallback
+      # Remaining PLE pieces: BF16-preserved.
+      - pattern: "ple.conv1d"
+        treatment: bf16
+      - pattern: "ple.norm"
+        treatment: bf16
+      # Depthwise conv / MoE gate / MTP / vision: BF16-preserved.
+      - pattern: "conv.conv"
+        treatment: bf16
+      - pattern: "conv1d"
+        treatment: bf16
+      - pattern: "mlp.gate"
+        treatment: bf16
+      - pattern: "mtp"
+        treatment: bf16
+      - pattern: "visual"
+        treatment: bf16
+      - pattern: "vision_tower"
+        treatment: bf16
+      # Norms and output/input embeddings: BF16-preserved (unless the caller
+      # opts into quantizing embeddings).
+      - pattern: "norm"
+        treatment: bf16
+      - pattern: "embed_tokens"
+        treatment: bf16
+      - pattern: "lm_head"
+        treatment: bf16
+    default:
+      treatment: rco
+      bits: 4
+      group: 64
+      imatrix: true
