@@ -409,6 +409,53 @@ measured recipe tables.
 
 ---
 
+## Diffusers / FLUX.2 DiT support (experimental)
+
+Branch `feat/flux2-diffusers-rco` adds RCO mixed-precision quantization of
+Diffusers **Flux2 DiT** checkpoints (validated on FLUX.2-klein-4B) to MLX
+affine, targeting the [mflux](https://github.com/filipstrand/mflux) runtime.
+See `references/flux2-diffusers-investigation.md` for the design and the
+measurements behind it.
+
+```bash
+# 1. Streaming RTN error DB over the DiT block linears
+python scripts/build_flux2_error_db.py \
+    --source ~/Projects/ml/models/FLUX.2-klein-4B-BF16 \
+    --output flux2_error_db.json
+
+# 2. RCO allocation + quantized writer (mflux saved layout + manifest)
+python examples/flux2_pipeline.py \
+    --source ~/Projects/ml/models/FLUX.2-klein-4B-BF16 \
+    --output work/flux2-klein-rco-4bpw \
+    --target-bpw 4.0 --error-db flux2_error_db.json
+
+# 3. Generate with mflux (manifest-aware loader patch, in memory)
+~/Projects/ml/venvs/mflux/bin/python scripts/run_flux2_mflux.py \
+    --model-path work/flux2-klein-rco-4bpw \
+    --prompt "a red barn in a field at dusk, photorealistic" \
+    --output-image work/out.png \
+    --compare-bf16 ~/Projects/ml/models/FLUX.2-klein-4B-BF16
+```
+
+Notes:
+
+- Pool = block linears only (100 tensors on klein-4B); embedders,
+  modulations, norms, VAE and text encoder stay BF16.
+- Output is the mflux per-component layout plus
+  `transformer/rco_allocation.json` (per-tensor bits). Stock mflux loads a
+  single uniform bitwidth, so step 3 monkeypatches its weight applier to
+  honor the manifest — upstreaming that patch is TODO.
+- **RTN weight error is flat on this DiT (±8% across tensors), so the DP
+  allocation ≈ uniform until the error DB is activation/Hessian-weighted.**
+  The builder already accepts `--hessian <npz>` of per-tensor channel
+  weights for that phase; the pipeline warns when DP doesn't beat uniform.
+
+Smoke result (2026-12-07): klein-4B @ 4.0 bpw pool (65×3-bit, 35×4-bit;
+4.60 bpw whole-transformer), 2.23 GB vs 7.75 GB BF16 transformer;
+512²/4-step mflux generation at PSNR 26.9 dB vs BF16 (same seed).
+
+---
+
 ## License
 
 Apache-2.0, matching the upstream sources.

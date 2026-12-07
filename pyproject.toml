@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Hermit Dave" }]
-keywords = ["quantization", "mixed-precision", "mlx", "moe", "rco", "llm"]
+keywords = ["quantization", "mixed-precision", "mlx", "moe", "rco", "llm", "diffusion", "flux"]
 dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
