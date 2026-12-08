@@ -398,7 +398,7 @@ established; its sweep numbers remain in `work/large512`.
 The chosen artifact is the §9 TE6 combined pack (RCO 4.5 DiT +
 6-bit TE with 2-bit dead layers), published as:
 
-- Model: https://huggingface.co/hermitdave/FLUX.2-klein-4B-RCO45-DiT-6bitTE-MLX
+- Model: https://huggingface.co/hermitdave/FLUX.2-klein-4B-MLX-RCO-4.5bpw
   (mflux layout, restamped nominal levels per §11 note, validation
   JSONs and sample images included)
 - Calibration data: https://huggingface.co/datasets/hermitdave/flux2-klein-4b-rco-calibration
