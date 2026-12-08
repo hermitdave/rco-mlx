@@ -63,6 +63,8 @@ def main():
                 total_params += n
                 if key.endswith(".weight") and len(shape) == 2:
                     base = key.removesuffix(".weight").removeprefix("model.")
+                    if base == "lm_head":
+                        continue  # encoder-only packs have no lm_head module; drop it
                     m = re.match(r"layers\.(\d+)\.", base)
                     layer = int(m.group(1)) if m else -1
                     is_dead = layer >= args.dead_from_layer
@@ -80,7 +82,8 @@ def main():
 
     t0 = time.time()
     bf16_names, total_bytes = brt.stream_write(
-        Path(args.source), Path(args.output_dir), assignment, args.group_size, "affine")
+        Path(args.source), Path(args.output_dir), assignment, args.group_size, "affine",
+        drop_bases={"lm_head"})
     manifest = {
         "format": "rco-mlx-te-mixed-affine",
         "version": 1,

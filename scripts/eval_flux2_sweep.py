@@ -69,16 +69,11 @@ PROMPTS = [
 ]
 
 ARMS = {
-    "bf16": HOME / "Projects/ml/models/FLUX.2-klein-4B-BF16",
-    "rco45": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT",
-    "combined6": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-te6",
-    "combined5": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-deadTE",
-    "bf16dead": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-bf16deadTE",
-    "rco65te6": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO65-DiT-te6",
-    "uniform6te6": HOME / "Projects/ml/models/FLUX.2-klein-4B-uniform6-DiT-te6",
-    "mlxc": HOME / "Projects/ml/models/FLUX.2-Klein-4B-4bit-mlxc-local",
-    "mlxc6": HOME / "Projects/ml/models/FLUX.2-Klein-4B-6bit-mlxc-local",
-    "mlxc8": HOME / "Projects/ml/models/FLUX.2-Klein-4B-8bit-mlxc-local",
+    "bf16": HOME / "Projects/ml/models/FLUX.2-klein-9B-BF16",
+    "u4bf": HOME / "Projects/ml/models/FLUX.2-klein-9B-uniform4-DiT-bf16TE",
+    "u6te6": HOME / "Projects/ml/models/FLUX.2-klein-9B-uniform6-DiT-te6",
+    "mlxc4": HOME / "Projects/ml/models/FLUX.2-Klein-9B-4bit-mlxc-local",
+    "mlxc8": HOME / "Projects/ml/models/FLUX.2-Klein-9B-8bit-mlxc-local",
 }
 
 
@@ -103,8 +98,11 @@ def load_arm(model_path: Path):
         original = runner.install_manifest_patch(manifests)
         for comp, mf in sorted(manifests.items()):
             print(f"[sweep] {comp} manifest patch: pool {mf.get('achieved_bpw_pool')} bpw")
+    from mflux.models.common.config import ModelConfig
+
+    config = ModelConfig.flux2_klein_9b() if "9b" in model_path.name.lower() else None
     try:
-        model = Flux2Klein(quantize=None, model_path=str(model_path))
+        model = Flux2Klein(quantize=None, model_path=str(model_path), model_config=config)
     finally:
         if original is not None:
             Flux2Initializer._apply_weights = original

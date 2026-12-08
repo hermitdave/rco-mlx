@@ -101,7 +101,8 @@ def solve(db: dict, target_bpw: float, group_size: int, embedding_min_bits: int)
     return assignment, report
 
 
-def stream_write(source: Path, output_dir: Path, assignment: dict, group_size: int, mode: str):
+def stream_write(source: Path, output_dir: Path, assignment: dict, group_size: int, mode: str,
+                 drop_bases: set[str] | None = None):
     import mlx.core as mx
 
     tdir = resolve_te_dir(Path(source))
@@ -146,6 +147,8 @@ def stream_write(source: Path, output_dir: Path, assignment: dict, group_size: i
             for key in f.keys():
                 mflux_key = key.removeprefix("model.")
                 base = mflux_key.removesuffix(".weight")
+                if drop_bases and base in drop_bases:
+                    continue
                 tensor = f.get_tensor(key)
                 if key.endswith(".weight") and tensor.ndim == 2 and base in pool_bases:
                     bits = assignment[base]

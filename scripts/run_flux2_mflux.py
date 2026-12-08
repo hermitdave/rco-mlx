@@ -64,7 +64,11 @@ def apply_manifest_quantization(transformer, manifest: dict) -> int:
     """Convert manifest linears to QuantizedLinear at their allocated widths."""
     n = 0
     for path, spec in sorted(manifest["tensors"].items()):
-        module = get_module(transformer, path)
+        try:
+            module = get_module(transformer, path)
+        except AttributeError:
+            print(f"[rco-mflux] WARNING: manifest path {path} has no module; skipping")
+            continue
         if not hasattr(module, "to_quantized"):
             raise TypeError(f"{path}: {type(module).__name__} has no to_quantized()")
         quantized = module.to_quantized(
@@ -148,8 +152,11 @@ def generate(model_path: Path, prompt: str, seed: int, steps: int,
             print(f"[rco-mflux] {comp} manifest: {model_path / comp / 'rco_allocation.json'} "
                   f"(pool {mf.get('achieved_bpw_pool')} bpw, "
                   f"{len(mf.get('tensors', {}))} quantized tensors)")
+    from mflux.models.common.config import ModelConfig
+
+    config = ModelConfig.flux2_klein_9b() if "9b" in model_path.name.lower() else None
     try:
-        model = Flux2Klein(quantize=None, model_path=str(model_path))
+        model = Flux2Klein(quantize=None, model_path=str(model_path), model_config=config)
     finally:
         if original is not None:
             Flux2Initializer._apply_weights = original
