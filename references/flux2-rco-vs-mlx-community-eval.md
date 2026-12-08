@@ -228,3 +228,28 @@ artifact frontier is unchanged: RCO 4.5 DiT + BF16 TE for fidelity
 mlxc-class fidelity (18.28 dB, 4.4 GiB — 0.2 GiB smaller than the
 §6 combined artifact at identical output; vs mlx-community's 4.3 GiB
 it trades +0.1 GiB of transformer (exact globals) for the smaller TE).
+
+## 9. Raising the TE bitwidth (6/8-bit non-dead tensors)
+
+The non-dead TE tensors (embeddings + layers 0–26) were rebuilt at
+6-bit and 8-bit affine (dead layers stay 2-bit, norms BF16) via
+`build_te_deadlayers.py --main-bits {6,8}`, paired with the RCO 4.5
+DiT and swept (combined6/combined8). Prompt-embed error vs BF16 TE
+(10 sweep prompts) drops monotonically — 4-bit 0.1218 → 6-bit 0.0504
+→ 8-bit 0.0255 relRMSE — but image fidelity saturates at 6-bit:
+
+| TE (non-dead) | TE size | Sweep PSNR | LPIPS | Paired vs BF16 TE |
+|---|---|---|---|---|
+| BF16 | 7.49 GiB | 19.84±2.09 dB | 0.179±0.046 | — |
+| 8-bit | 3.35 GiB | 19.38±1.90 dB | 0.190±0.048 | −0.46±0.58 dB, 4/20 wins |
+| 6-bit | 2.62 GiB | 19.50±2.51 dB | 0.197±0.058 | −0.34±1.27 dB, 6/20 wins |
+| 4-bit (deadTE) | 1.90 GiB | 18.28±1.98 dB | 0.226±0.054 | −1.56±2.01 dB |
+
+6-bit recovers most of the BF16-TE advantage (+1.22 dB over 4-bit,
+16/20 paired wins) at 5.1 GiB whole-artifact size; 8-bit adds no
+further gain (+0.7 GiB). Materialized at
+`~/Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-te6` (restamped per
+§8 note, verified pixel-identical regeneration via the patch path and
+generation on stock upstream main). The fidelity/footprint frontier
+is now three-point: BF16 TE (19.84 dB, ~9.9 GiB), 6-bit TE
+(19.50 dB, 5.1 GiB), dead-layer 4-bit TE (18.28 dB, 4.4 GiB).

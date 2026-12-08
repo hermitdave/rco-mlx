@@ -79,6 +79,8 @@ ARMS = {
     "combined4": REPO / "work/flux2-klein-downstream40-dsTE",
     "downstream45": REPO / "work/flux2-klein-downstream45",
     "combined5": REPO / "work/flux2-klein-rco45-deadTE",
+    "combined6": REPO / "work/flux2-klein-rco45-te6",
+    "combined8": REPO / "work/flux2-klein-rco45-te8",
     "mlxc": HOME / "Projects/ml/models/FLUX.2-Klein-4B-4bit-mlxc-local",
 }
 
