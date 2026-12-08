@@ -392,3 +392,18 @@ restamped nominal 6): same measured fidelity as mlxc6 with BF16
 globals and the dead-layer TE treatment, no allocator in the loop.
 The DP-allocation artifact was removed after equivalence was
 established; its sweep numbers remain in `work/large512`.
+
+## 15. Shipped pick
+
+The chosen artifact is the §9 TE6 combined pack (RCO 4.5 DiT +
+6-bit TE with 2-bit dead layers), published as:
+
+- Model: https://huggingface.co/hermitdave/FLUX.2-klein-4B-RCO45-DiT-6bitTE-MLX
+  (mflux layout, restamped nominal levels per §11 note, validation
+  JSONs and sample images included)
+- Calibration data: https://huggingface.co/datasets/hermitdave/flux2-klein-4b-rco-calibration
+
+Upload verified by LFS sha256 comparison on the large shards and
+git blob hash on the card. It loads on current mflux and MLX-Serve
+as shipped; once mflux-community/mflux#1033 merges, the restamp can
+be dropped in favour of the truthful `"None"` stamp.
