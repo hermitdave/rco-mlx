@@ -409,6 +409,71 @@ measured recipe tables.
 
 ---
 
+## Diffusers / FLUX.2 DiT support (experimental)
+
+Branch `feat/flux2-diffusers-rco` adds RCO mixed-precision quantization of
+Diffusers **Flux2 DiT** checkpoints (validated on FLUX.2-klein-4B) to MLX
+affine, targeting the [mflux](https://github.com/filipstrand/mflux) runtime.
+See `references/flux2-diffusers-investigation.md` for the design and the
+measurements behind it.
+
+```bash
+# 1. Streaming RTN error DB over the DiT block linears
+python scripts/build_flux2_error_db.py \
+    --source ~/Projects/ml/models/FLUX.2-klein-4B-BF16 \
+    --output flux2_error_db.json
+
+# 2. RCO allocation + quantized writer (mflux saved layout + manifest)
+python examples/flux2_pipeline.py \
+    --source ~/Projects/ml/models/FLUX.2-klein-4B-BF16 \
+    --output work/flux2-klein-rco-4bpw \
+    --target-bpw 4.0 --error-db flux2_error_db.json
+
+# 3. Generate with mflux (manifest-aware loader patch, in memory)
+~/Projects/ml/venvs/mflux/bin/python scripts/run_flux2_mflux.py \
+    --model-path work/flux2-klein-rco-4bpw \
+    --prompt "a red barn in a field at dusk, photorealistic" \
+    --output-image work/out.png \
+    --compare-bf16 ~/Projects/ml/models/FLUX.2-klein-4B-BF16
+```
+
+Notes:
+
+- Pool = block linears only (100 tensors on klein-4B); embedders,
+  modulations, norms, VAE and text encoder stay BF16.
+- Output is the mflux per-component layout plus
+  `transformer/rco_allocation.json` (per-tensor bits). Stock mflux loads a
+  single uniform bitwidth, so step 3 monkeypatches its weight applier to
+  honor the manifest — upstreaming that patch is TODO.
+- **RTN weight error is flat on this DiT (±8% across tensors), so the DP
+  allocation ≈ uniform until the error DB is activation/Hessian-weighted.**
+  The builder already accepts `--hessian <npz>` of per-tensor channel
+  weights for that phase; the pipeline warns when DP doesn't beat uniform.
+
+Smoke result (2026-12-07): klein-4B @ 4.0 bpw pool (65×3-bit, 35×4-bit;
+4.60 bpw whole-transformer), 2.23 GB vs 7.75 GB BF16 transformer;
+512²/4-step mflux generation at PSNR 26.9 dB vs BF16 (same seed).
+
+Head-to-head vs the mlx-community 4-bit (same seed): RCO 4.5 pool
+PSNR 27.9 dB / noise-probe relRMSE 0.326 vs community 24.9 dB / 0.382 —
+RCO wins on fidelity (exact globals + text encoder), the community
+quant wins total footprint (4.3 GB, quantized text encoder). A combined
+RCO-DiT + quantized-TE artifact ties the community quant in a
+10-prompt×2-seed sweep (18.28 vs 18.32 dB): the fidelity cost is the
+text-encoder quantization, not the DiT scope. An activation-weighted
+RCO text encoder was tried next and was *worse* (17.46 dB; embed
+relRMSE 0.158 vs 0.122) — per-tensor allocation gains do not transfer
+downstream in this stack; BF16 scope decisions dominate. Downstream
+(per-tensor ablation) ranking helps the DiT modestly at 4.0 bpw
+(+0.45 dB vs RTN allocation held-out) but not the TE; the one free win
+is structural: TE layers ≥27 (unused by production hidden states
+9/18/27) at 2-bit are pixel-identical at smaller size. Full evaluation
+(weights, sizes, noise prediction, rollout, sweep):
+`scripts/eval_flux2_quants.py`, `scripts/eval_flux2_sweep.py`,
+`references/flux2-rco-vs-mlx-community-eval.md`.
+
+---
+
 ## License
 
 Apache-2.0, matching the upstream sources.
