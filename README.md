@@ -463,7 +463,11 @@ RCO-DiT + quantized-TE artifact ties the community quant in a
 text-encoder quantization, not the DiT scope. An activation-weighted
 RCO text encoder was tried next and was *worse* (17.46 dB; embed
 relRMSE 0.158 vs 0.122) — per-tensor allocation gains do not transfer
-downstream in this stack; BF16 scope decisions dominate. Full evaluation
+downstream in this stack; BF16 scope decisions dominate. Downstream
+(per-tensor ablation) ranking helps the DiT modestly at 4.0 bpw
+(+0.45 dB vs RTN allocation held-out) but not the TE; the one free win
+is structural: TE layers ≥27 (unused by production hidden states
+9/18/27) at 2-bit are pixel-identical at smaller size. Full evaluation
 (weights, sizes, noise prediction, rollout, sweep):
 `scripts/eval_flux2_quants.py`, `scripts/eval_flux2_sweep.py`,
 `references/flux2-rco-vs-mlx-community-eval.md`.

@@ -177,3 +177,53 @@ buys ≤2–3% in proxy metrics and can be negative downstream.** The
 combined artifact of record remains §6's (mlxc TE graft). A better TE
 quant would need a downstream-aware sensitivity measure (e.g. noise-
 probe-driven per-tensor rankings), not activation magnitudes.
+
+## 8. Downstream-aware sensitivity (per-tensor ablation)
+
+Method (`scripts/measure_dit_sensitivity.py`, `measure_te_sensitivity.py`,
+`analyze_downstream_allocation.py`): quantize exactly one tensor to
+3-bit and 6-bit, measure the downstream delta vs BF16 at fixed inputs —
+DiT: noise-prediction relMSE over 2 calibration prompts × timesteps
+{0, 2} (800 measurements); TE: prompt-embed relMSE over 4 calibration
+prompts (2,024 measurements). Calibration prompts are disjoint from the
+sweep prompts, so sweep results below are held-out. Losses for other
+bitwidths are modeled from the measured 3/6-bit anchors scaled by
+per-tensor RTN ratios; DP allocation as before.
+
+Findings:
+
+- **DiT:** downstream sensitivity spans 288× across tensors and is
+  essentially uncorrelated with RTN error (Spearman 0.08) — a genuinely
+  different ranking. At matched 4.0 bpw the downstream allocation beats
+  the RTN allocation held-out: PSNR 18.05±1.70 vs 17.60±2.05
+  (+0.45±1.19 dB paired, 12/20 wins), LPIPS 0.250 vs 0.266 (13/20).
+  At 4.5 bpw it does *not* beat uniform 4-bit (19.63 vs 19.84 dB,
+  7/20 wins) — the in-sample modeled gain (−10%) does not transfer.
+- **TE:** sensitivity is exactly zero for layers 27–35 (63 tensors;
+  production uses hidden states 9/18/27, whose source layers are
+  ≤26 — true for both diffusers and mflux txt2img/edit), ~1e-6 for
+  layers 7–26 (residual dilution), ~1e-4 for layers 0–6/embeddings.
+  Correlation with Hessian-weighted error is ≈ −0.14. The resulting
+  radical allocation (76×2-bit … 26×8-bit, embed at 8-bit) still loses
+  held-out: embed relRMSE 0.131 vs mlxc 0.122 (better than Hessian
+  0.158, worse than uniform), and combined3 (RCO45 DiT + downstream
+  TE) ties combined2 and loses to combined (−0.81±1.41 dB, 4/20).
+  Single-tensor ablation is not additive under simultaneous
+  quantization — interactions dominate when everything moves at once.
+- **Dead-layer TE (combined5):** layers ≥27 at 2-bit, everything else
+  uniform 4-bit (`scripts/build_te_deadlayers.py`). TE 1.90 GiB vs
+  mlxc TE 2.11 GiB; generations **pixel-identical to combined on all
+  20 sweep samples** (max abs diff 0), as theory requires. Materialized
+  at `~/Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-deadTE` (4.4 GiB)
+  and verified by pixel-identical regeneration. This is the one
+  allocation that is exactly free — it exploits structure, not ranking.
+
+**Refined conclusion.** Downstream-aware ranking is a real but modest
+signal for the DiT at lower bitrates (beats RTN allocation at matched
+4.0 bpw; does not beat uniform at 4.5). For the TE, no allocation method
+(RTN, Hessian, ablation) beats uniform 4-bit downstream — except the
+structural dead-layer cut, which is not really allocation at all. The
+artifact frontier is unchanged: RCO 4.5 DiT + BF16 TE for fidelity
+(19.84 dB), or RCO 4.5 DiT + dead-layer TE for footprint at
+mlxc-class fidelity (18.28 dB, 4.4 GiB, strictly smaller than both
+combined and mlx-community at equal-or-better measured fidelity).
