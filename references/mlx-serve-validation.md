@@ -1,0 +1,85 @@
+# mlx-serve compatibility — FLUX.2-klein-9B layout notes
+
+Validated 2026-12-08 on mlx-serve 26.12.2 (native Zig,
+`~/Projects/ml/mlx-serve-bin/mlx-serve-macos-arm64/mlx-serve`), MLX 0.33.0,
+1024², seed 42, prompt "a red apple on a wooden table, studio lighting".
+
+## Result
+
+| artifact | mlx-serve load | generation | vs mflux (same seed) |
+|---|---|---|---|
+| u4te6 (uniform4 + TE6) | ready, 11.07 GB resident | 41 s | 39.31 dB, MAE 1.71 |
+| u6te6 (uniform6 + TE6) | ready, 13.25 GB resident | ~40 s | 40.00 dB, MAE 1.59 |
+
+Both load and run. The mflux comparison is the real gate: 39–40 dB means the
+server's decode path is equivalent, not just "it produced a PNG".
+
+## The layout issue that had to be fixed
+
+mlx-serve reads the VAE in the model directory **as-is** and expects mflux key
+names. The upstream checkpoint is diffusers-named:
+
+    decoder.mid_block.attentions.0.to_out.0.weight   (diffusers, ModuleList)
+    decoder.mid_block.attentions.0.to_out.weight     (mflux)
+
+Loading the raw diffusers VAE fails with
+`MISSING WEIGHT: decoder.mid_block.attentions.0.to_out.weight`
+and the pack does not load.
+
+Fix: `scripts/convert_vae_mflux.py` applies
+`Flux2WeightMapping.get_vae_mapping()` (the same table mflux's own loader uses)
+to the 251 diffusers tensors, producing 250 mflux-named tensors
+(`to_out.0.*` → `to_out.*`). Verified against the published 4B pack: identical
+key set and identical per-tensor shapes, so the mapping is correct for the
+shared FLUX.2 VAE. Writes `vae/0.safetensors` +
+`vae/model.safetensors.index.json`, the layout the 4B release uses.
+
+## Second issue: the converted VAE is not drop-in for mflux
+
+With the converted VAE in place, mflux fails at decode:
+
+    ValueError: [conv] Expect the input channels ... input: (1,32,32,32)
+    and weight: (32,1,32,1)
+
+in `Flux2VAE.decode -> post_quant_conv`. With the original diffusers VAE the
+same model generates fine (all sweep numbers). So one directory currently
+cannot serve both runtimes:
+
+- diffusers VAE  -> mflux OK, mlx-serve MISSING WEIGHT
+- mflux VAE      -> mlx-serve OK, mflux post_quant_conv shape error
+
+Sharding/index format is not the cause: single file
+(`diffusion_pytorch_model.safetensors`) and shard+index both fail the same way,
+and stripping `post_quant_conv` from the converted file changes the error rather
+than fixing it.
+
+Likely cause (hypothesis, not proven): mflux swaps in a small decoder at init
+(`Flux2SmallDecoderLoader`, from
+`black-forest-labs/FLUX.2-small-decoder`), replacing decoder + post_quant_conv.
+That substitution expects the model's own VAE in its upstream layout; supplying
+an already-converted VAE perturbs the substitution and the small decoder's
+`post_quant_conv` lands with a transposed shape. The 4B artifact does not hit
+this, so the 9B likely takes the small-decoder path where the 4B does not
+(unconfirmed — check `small_decoder` in each model's config).
+
+Options, in order of preference:
+
+1. Build the mlx-serve VAE as encoder + quant_conv + bn + the **small decoder**
+   (from the BFL repo) in mflux names, instead of the full VAE, and re-test
+   mflux. This keeps one artifact and matches what mflux decodes with.
+2. Publish the diffusers VAE (mflux is the primary runtime) and document a
+   convert step for mlx-serve users, with the converter committed.
+3. Ship two packs per artifact (mflux layout / mlx-serve layout) if both
+   runtimes are first-class targets.
+
+Do not publish an artifact whose VAE only works in one runtime until option 1
+is resolved or option 2/3 is agreed.
+
+## Process changes folded in
+
+- `scripts/convert_vae_mflux.py` — diffusers VAE -> mflux-named VAE shard + index.
+- `scripts/smoke_mlxserve.py` — publish gate: loads a pack in mlx-serve,
+  generates at 1024² with a fixed seed, optionally compares to a mflux reference
+  image, exits non-zero on load failure / missing image / low PSNR.
+- Gate order before any release: mflux generation OK **and** mlx-serve smoke OK
+  on the exact directory being published.
