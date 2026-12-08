@@ -83,3 +83,24 @@ is resolved or option 2/3 is agreed.
   image, exits non-zero on load failure / missing image / low PSNR.
 - Gate order before any release: mflux generation OK **and** mlx-serve smoke OK
   on the exact directory being published.
+
+## Community quants (mlx-community FLUX.2-klein-9B), 2026-12-09
+
+Tested with the same gate (`smoke_mlxserve.py`, no `--convert-vae`) at 1024²,
+seed 42, against an mflux reference of the same checkpoint:
+
+| artifact | mlx-serve load | resident | vs mflux | gate |
+|---|---|---|---|---|
+| mlx-community 4-bit (`flux2-klein-9b-4bit`) | ready | 9.53 GB | 39.73 dB | PASS |
+| mlx-community 8-bit (`flux2-klein-9b-8bit`) | ready | 17.85 GB | 41.08 dB | PASS |
+
+Both load with **no VAE conversion**: the community repos already ship the VAE
+in mflux naming (`to_out.weight`, no `to_out.0`) and the transformer in MLX
+quantized form (U32 packed weights + `scales`/`biases`, 4-bit scale 192 for
+1536-wide layers, 8-bit scale 384 for 3072-wide). So the VAE layout problem
+that affected our packs is specific to the upstream diffusers checkpoint, not
+to mlx-serve or to quantized weights in general.
+
+Size/quality context from the 512² sweep (100 prompts): mlxc4 16.73 dB /
+8.9 GB on disk, mlxc8 24.31 dB / 17 GB on disk; our u4te6 19.03 dB /
+~11 GB resident, u6te6 21.40 dB / ~13 GB resident.
