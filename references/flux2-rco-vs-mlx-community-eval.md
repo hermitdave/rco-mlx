@@ -300,3 +300,30 @@ underestimated the BF16-TE advantage: at n=100 held-out prompts it is
 at half the size, decisively above mlx-community), deadTE and
 mlx-community remain tied at the small end (deadTE with a small
 LPIPS edge). No ranking changes with resolution.
+
+## 11. MLX-Serve compatibility
+
+All three shipped artifacts (BF16-TE fidelity, TE6, deadTE) were
+tested on MLX-Serve v26.12.2 (ddalcu/mlx-serve, native Zig server,
+`/v1/load-model` + `/v1/images/generations`, fixed 1024² for the FLUX
+backend). Findings:
+
+- MLX-Serve expects full mflux-layout packs. As originally assembled
+  (diffusers-layout VAE, diffusers-layout BF16 TE in the fidelity
+  artifact) loads failed at those components
+  (`embed_tokens.weight` / `decoder.mid_block...` missing). Swapping
+  in mflux-layout VAE (and mflux-layout BF16 TE for the fidelity
+  artifact, converted via mflux's own saver) makes all three load
+  and generate directly from `~/Projects/ml/models/` — outputs
+  pixel-identical to the equivalent test assemblies. Resident bytes
+  reported by the server match component sums (9.94 / 5.07 /
+  4.34 GiB). The shipped artifacts have been converted accordingly
+  (same weights, mflux layout throughout, root diffusers
+  `config.json`/`model_index.json` removed); they remain loadable by
+  mflux Python as before.
+- Cross-runtime outputs vs mflux generations of the same
+  prompt/seed correlate strongly (21–24 dB PSNR, same scene and
+  composition) but are not bit-identical — different kernel order
+  and RNG streams. Generation time at 1024²: ~19–26 s/img.
+- The server binary used for the test is kept at
+  `~/Projects/ml/mlx-serve-bin/` (not part of this repo).
