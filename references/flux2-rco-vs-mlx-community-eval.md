@@ -406,4 +406,7 @@ The chosen artifact is the §9 TE6 combined pack (RCO 4.5 DiT +
 Upload verified by LFS sha256 comparison on the large shards and
 git blob hash on the card. It loads on current mflux and MLX-Serve
 as shipped; once mflux-community/mflux#1033 merges, the restamp can
-be dropped in favour of the truthful `"None"` stamp.
+be dropped in favour of the truthful `"None"` stamp. The shipped
+card's comparison table uses the mlx-community 4-bit and 6-bit packs
+as the size-class neighbours of this artifact; the 8-bit measurements
+remain in the validation JSONs.
