@@ -73,6 +73,7 @@ ARMS = {
     "rco45": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT",
     "combined6": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-te6",
     "combined5": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-deadTE",
+    "bf16dead": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-bf16deadTE",
     "mlxc": HOME / "Projects/ml/models/FLUX.2-Klein-4B-4bit-mlxc-local",
 }
 

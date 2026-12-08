@@ -65,8 +65,10 @@ def main():
                     base = key.removesuffix(".weight").removeprefix("model.")
                     m = re.match(r"layers\.(\d+)\.", base)
                     layer = int(m.group(1)) if m else -1
-                    assignment[base] = args.dead_bits if layer >= args.dead_from_layer else args.main_bits
-                    param_counts[base] = int(n)
+                    is_dead = layer >= args.dead_from_layer
+                    if is_dead or args.main_bits > 0:
+                        assignment[base] = args.dead_bits if is_dead else args.main_bits
+                        param_counts[base] = int(n)
 
     pool_params = sum(param_counts.values())
     bits_sum = sum(param_counts[n] * effective_bits(b, args.group_size, 32)
@@ -92,7 +94,7 @@ def main():
         "achieved_bpw_whole_te": whole,
         "note": f"manual: layers>={args.dead_from_layer} at {args.dead_bits}-bit "
                 f"(zero downstream effect: production uses hidden states 9/18/27), "
-                f"all else {args.main_bits}-bit",
+                f"all else {args.main_bits if args.main_bits > 0 else 'BF16 (unquantized)'}",
         "bit_histogram": {int(b): int(list(assignment.values()).count(b))
                           for b in sorted(set(assignment.values()))},
         "tensors": {n: {"bits": assignment[n], "group_size": args.group_size,

@@ -327,3 +327,20 @@ backend). Findings:
   and RNG streams. Generation time at 1024²: ~19–26 s/img.
 - The server binary used for the test is kept at
   `~/Projects/ml/mlx-serve-bin/` (not part of this repo).
+
+## 12. BF16 non-dead + 2-bit dead TE (bf16dead)
+
+Mirror image of §11: the non-dead TE tensors (embeddings + layers
+0–26) stay BF16 and only the dead layers 27–35 are quantized (2-bit)
+(`build_te_deadlayers.py --main-bits 0`). TE size 6.06 GiB
+(whole-TE 12.95 bpw), whole artifact 8.5 GiB at
+`~/Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-bf16deadTE`.
+Sweep generations are **pixel-identical to the BF16-TE fidelity
+artifact on all 20 samples** (max abs diff 0) — the dead layers'
+quantization is exactly the null operation §8 measured, run in the
+opposite direction. Loads on stock upstream mflux and on MLX-Serve
+(8.51 GiB resident reported). On the frontier it sits between the
+fidelity artifact and TE6: fidelity-identical output at 1.43 GiB
+less than BF16 TE, but TE6 remains smaller at near-identical
+fidelity — bf16dead is the choice only when bit-exact BF16
+conditioning is required.
