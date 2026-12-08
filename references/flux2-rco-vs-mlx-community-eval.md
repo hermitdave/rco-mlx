@@ -344,3 +344,31 @@ fidelity artifact and TE6: fidelity-identical output at 1.43 GiB
 less than BF16 TE, but TE6 remains smaller at near-identical
 fidelity — bf16dead is the choice only when bit-exact BF16
 conditioning is required.
+
+## 13. mlx-community 6-bit and 8-bit packs (downloaded, large-test)
+
+Benchmarked `mlx-community/FLUX.2-Klein-4B-6bit` (6.14 GiB: DiT 2.93 +
+TE 3.04) and `mlx-community/flux2-klein-4b-8bit` (7.98 GiB: DiT 3.84 +
+TE 3.98) — uniform affine packs (DiT, TE and globals all at level) —
+through the identical §10 protocol (512² n=100, 1024² n=20 subset):
+
+512²: mlxc8 22.32±6.14 dB, LPIPS 0.130±0.062 — best overall, beating
+even the BF16-TE artifact (19.40 dB) by +2.92±0.49 dB paired (90/100
+wins), because its 8-bit DiT removes the 4-bit DiT bottleneck that
+§10's ranking suffered from. mlxc6 20.16±6.14 dB / LPIPS 0.190 beats
+BF16-TE artifact by +0.76±0.45 dB (59/100 PSNR wins, 66/100 LPIPS)
+and combined6 by +1.95±0.39 dB (90/100, LPIPS −0.078±0.014).
+
+1024²: mlxc8 19.13±3.94 dB / LPIPS 0.193 (+2.16±0.91 vs BF16 TE,
+16/20; fastest gen at 16.0 s/img vs 30.4 s for BF16 TE),
+mlxc6 17.76±3.46 (+0.79±0.58 vs BF16 TE, 16/20 LPIPS wins).
+
+**Updated pick.** The §10/§9 recommendation (TE6 combined) is
+superseded unless footprint is capped below ~5.5 GiB: mlxc6 (6.14 GiB)
+dominates it on fidelity (+1.84 dB paired @512, 86/100 wins) for
++1.0 GiB, and mlxc8 (7.98 GiB) is the fidelity frontier — smaller
+*and* closer to BF16 than the BF16-TE RCO artifact, because a uniform
+8-bit DiT beats a 4-bit DiT paired with an exact text encoder. Our
+RCO45 DiT at 4-bit is the bottleneck in every RCO artifact; raising
+the DiT to 6/8-bit (with TE6/deadlayer treatment) is the obvious
+next build if we want an RCO pack to compete with mlxc6/8.
