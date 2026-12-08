@@ -70,17 +70,9 @@ PROMPTS = [
 
 ARMS = {
     "bf16": HOME / "Projects/ml/models/FLUX.2-klein-4B-BF16",
-    "rco40": REPO / "work/flux2-klein-rco-4bpw",
-    "rco45": REPO / "work/flux2-klein-rco-45bpw",
-    "combined": REPO / "work/flux2-klein-rco45-mlxcTE",
-    "combined2": REPO / "work/flux2-klein-rco45-rcoTE",
-    "downstream40": REPO / "work/flux2-klein-downstream40",
-    "combined3": REPO / "work/flux2-klein-rco45-dsTE",
-    "combined4": REPO / "work/flux2-klein-downstream40-dsTE",
-    "downstream45": REPO / "work/flux2-klein-downstream45",
-    "combined5": REPO / "work/flux2-klein-rco45-deadTE",
-    "combined6": REPO / "work/flux2-klein-rco45-te6",
-    "combined8": REPO / "work/flux2-klein-rco45-te8",
+    "rco45": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT",
+    "combined6": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-te6",
+    "combined5": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-deadTE",
     "mlxc": HOME / "Projects/ml/models/FLUX.2-Klein-4B-4bit-mlxc-local",
 }
 
@@ -130,13 +122,25 @@ def main():
     ap.add_argument("--out-dir", default=str(REPO / "work" / "sweep"))
     ap.add_argument("--seeds", default="42,43")
     ap.add_argument("--limit-prompts", type=int, default=None)
+    ap.add_argument("--prompts-file", default=None,
+                    help="text file, one prompt per line (held-out large test)")
+    ap.add_argument("--prompt-offset", type=int, default=100)
+    ap.add_argument("--prompt-max-len", type=int, default=280)
     ap.add_argument("--size", type=int, default=512)
     ap.add_argument("--steps", type=int, default=4)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
-    prompts = PROMPTS[: args.limit_prompts] if args.limit_prompts else PROMPTS
+    if args.prompts_file:
+        lines = [l.strip() for l in Path(args.prompts_file).read_text().splitlines() if l.strip()]
+        lines = lines[args.prompt_offset:]
+        lines = [l for l in lines if 15 <= len(l) <= args.prompt_max_len]
+        prompts = [(f"p{args.prompt_offset + i:03d}", p) for i, p in enumerate(lines)]
+    else:
+        prompts = PROMPTS
+    if args.limit_prompts:
+        prompts = prompts[: args.limit_prompts]
     model_path = ARMS[args.arm]
     out_dir = Path(args.out_dir) / args.arm
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -150,6 +154,7 @@ def main():
     print(f"[sweep] arm={args.arm} path={model_path} todo={len(todo)}/"
           f"{len(prompts) * len(seeds)}", flush=True)
 
+    gen_times: dict[tuple, float] = {}
     if todo:
         model = load_arm(model_path)
         for pid, prompt, seed in todo:
@@ -159,7 +164,14 @@ def main():
                 height=args.size, width=args.size, guidance=1.0, image_path=None,
             )
             result.save(str(img_path(pid, seed)), overwrite=True)
-            print(f"  {pid} s{seed}: {time.time()-t0:.1f}s", flush=True)
+            gen_times[(pid, seed)] = time.time() - t0
+            print(f"  {pid} s{seed}: {gen_times[(pid, seed)]:.1f}s", flush=True)
+            # MLX buffer cache otherwise retains activation buffers across
+            # generations and degrades into paging (seen at 1024x1024).
+            del result
+            gc.collect()
+            import mlx.core as mx
+            mx.clear_cache()
         del model
         gc.collect()
         import mlx.core as mx
@@ -177,7 +189,7 @@ def main():
             if p.exists() and ref.exists():
                 m = image_metrics(p, ref)
                 entries.append({"arm": args.arm, "prompt_id": pid, "seed": s,
-                                "path": str(p), **m})
+                                "path": str(p), "gen_seconds": gen_times.get((pid, s)), **m})
     # replace existing entries for this arm, keep others
     existing = []
     if metrics_path.exists():

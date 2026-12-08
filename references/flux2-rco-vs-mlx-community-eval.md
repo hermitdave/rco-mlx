@@ -253,3 +253,50 @@ further gain (+0.7 GiB). Materialized at
 generation on stock upstream main). The fidelity/footprint frontier
 is now three-point: BF16 TE (19.84 dB, ~9.9 GiB), 6-bit TE
 (19.50 dB, 5.1 GiB), dead-layer 4-bit TE (18.28 dB, 4.4 GiB).
+
+## 10. Large held-out test (100 prompts, 512² + 1024² confirmatory)
+
+Protocol: 100 held-out DiffusionDB prompts (calibration lines 100+,
+filtered, disjoint from the 10-prompt sweep and from capture prompts),
+seed 42, 4 steps, vs the pure BF16 pipeline at the same prompt/seed.
+512² primary (n=100/arm); the first 20 prompts repeated at 1024²
+(n=20/arm) as a resolution check. Arms: BF16-TE fidelity artifact
+(RCO 4.5 DiT + BF16 TE), TE6 combined, deadTE combined, mlx-community.
+Paired diffs are vs the BF16-TE artifact unless stated.
+
+512² (n=100):
+
+| Arm | PSNR | LPIPS | MAE | gen s/img |
+|---|---|---|---|---|
+| BF16 TE (rco45) | 19.40±5.87 | 0.217±0.083 | 17.8 | 4.8 |
+| 6-bit TE (combined6) | 18.33±5.78 | 0.253±0.084 | 20.6 | 4.4 |
+| dead-layer TE (combined5) | 16.56±5.76 | 0.323±0.100 | 26.4 | 4.4 |
+| mlx-community 4-bit | 16.38±5.41 | 0.331±0.099 | 26.9 | 4.5 |
+
+Paired PSNR/LPIPS vs BF16 TE: 6-bit −1.08±0.24 dB (14/100 wins),
+LPIPS +0.036±0.007; deadTE −2.84±0.40 dB (4/100); mlxc −3.02±0.42 dB
+(6/100). Vs mlxc: 6-bit +1.95±0.39 dB (90/100 wins), LPIPS −0.078±0.014;
+deadTE ties mlxc on PSNR (+0.18 mean) with a small real LPIPS edge
+(−0.009±0.005, 64/100).
+
+1024² (n=20, same prompts subset):
+
+| Arm | PSNR | LPIPS | gen s/img |
+|---|---|---|---|
+| BF16 TE (rco45) | 16.97±3.16 | 0.286±0.072 | 30.4 |
+| 6-bit TE (combined6) | 16.16±3.31 | 0.320±0.088 | 21.9 |
+| deadTE (combined5) | 14.53±2.70 | 0.402±0.101 | 20.2 |
+| mlx-community 4-bit | 14.31±3.09 | 0.417±0.114 | 20.0 |
+
+Paired vs BF16 TE: 6-bit −0.81±0.41 dB (2/20 wins); deadTE −2.44±0.70
+(1/20); mlxc −2.66±0.82 (1/20). Rankings and approximate gaps are
+resolution-stable. Note gen time: BF16 TE costs ~9 s/img extra at
+1024² (30.4 vs ~20–22 s) — the TE forward dominates the difference.
+
+**Definitive reading.** The pilot (§9, n=20 curated prompts)
+underestimated the BF16-TE advantage: at n=100 held-out prompts it is
++1.08 dB over 6-bit TE (95% CI excludes zero) and +2.84 dB over
+4-bit TE. 6-bit TE remains the balanced pick (within ~1 dB of BF16
+at half the size, decisively above mlx-community), deadTE and
+mlx-community remain tied at the small end (deadTE with a small
+LPIPS edge). No ranking changes with resolution.

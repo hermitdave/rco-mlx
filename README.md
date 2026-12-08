@@ -467,7 +467,10 @@ downstream in this stack; BF16 scope decisions dominate. Downstream
 (per-tensor ablation) ranking helps the DiT modestly at 4.0 bpw
 (+0.45 dB vs RTN allocation held-out) but not the TE; the one free win
 is structural: TE layers ≥27 (unused by production hidden states
-9/18/27) at 2-bit are pixel-identical at smaller size. Full evaluation
+9/18/27) at 2-bit are pixel-identical at smaller size. A large
+held-out test (100 prompts, 512² + 1024² confirmatory) confirms the
+ranking with wider gaps: BF16 TE > 6-bit TE (−1.08 dB paired) >
+deadTE ≈ mlx-community. Full evaluation
 (weights, sizes, noise prediction, rollout, sweep):
 `scripts/eval_flux2_quants.py`, `scripts/eval_flux2_sweep.py`,
 `references/flux2-rco-vs-mlx-community-eval.md`.
