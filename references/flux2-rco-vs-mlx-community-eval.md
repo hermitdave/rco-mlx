@@ -225,5 +225,6 @@ signal for the DiT at lower bitrates (beats RTN allocation at matched
 structural dead-layer cut, which is not really allocation at all. The
 artifact frontier is unchanged: RCO 4.5 DiT + BF16 TE for fidelity
 (19.84 dB), or RCO 4.5 DiT + dead-layer TE for footprint at
-mlxc-class fidelity (18.28 dB, 4.4 GiB, strictly smaller than both
-combined and mlx-community at equal-or-better measured fidelity).
+mlxc-class fidelity (18.28 dB, 4.4 GiB — 0.2 GiB smaller than the
+§6 combined artifact at identical output; vs mlx-community's 4.3 GiB
+it trades +0.1 GiB of transformer (exact globals) for the smaller TE).
