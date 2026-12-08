@@ -372,3 +372,23 @@ dominates it on fidelity (+1.84 dB paired @512, 86/100 wins) for
 RCO45 DiT at 4-bit is the bottleneck in every RCO artifact; raising
 the DiT to 6/8-bit (with TE6/deadlayer treatment) is the obvious
 next build if we want an RCO pack to compete with mlxc6/8.
+
+## 14. RCO 6.5 bpw DiT + 6-bit TE, then simplified to uniform 6-bit
+
+Built per §13's conclusion: DiT DP allocation at 6.5 bpw pool +
+6-bit TE (dead layers 2-bit). The DP allocation came out 99/100
+tensors at exactly 6-bit (one 9.4M-param tensor at 4-bit), i.e.
+uniform for practical purposes. Large-test results (512² n=100):
+rco65te6 20.16 dB / LPIPS 0.187 — statistically tied with mlxc6
+(−0.01±0.14 dB paired) at smaller size (5.9 vs 6.14 GiB).
+
+Simplified to a fully uniform 6-bit DiT (`--uniform-bits 6`,
+globals BF16, same TE6): 20.25±6.23 dB / LPIPS 0.187 @512,
+paired vs the DP allocation +0.10±0.12 dB (51/100 wins) — equivalent
+within noise at both resolutions (1024²: +0.11±0.31). The uniform
+build is therefore the shipped form
+(`~/Projects/ml/models/FLUX.2-klein-4B-uniform6-DiT-te6`, 5.9 GiB,
+restamped nominal 6): same measured fidelity as mlxc6 with BF16
+globals and the dead-layer TE treatment, no allocator in the loop.
+The DP-allocation artifact was removed after equivalence was
+established; its sweep numbers remain in `work/large512`.

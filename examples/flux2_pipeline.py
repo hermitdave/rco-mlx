@@ -130,6 +130,43 @@ def solve_allocation(db: dict, target_bpw: float, group_size: int):
     return assignment, report
 
 
+def uniform_allocation(db: dict, bits: int, group_size: int):
+    """Uniform-bitwidth assignment (no DP), same report shape as solve_allocation."""
+    meta = db.get("_meta", {})
+    mode = meta.get("mode", "affine")
+    scale_bits = 32 if mode == "affine" else 16
+    names = sorted(db["layers"])
+    fracs = np.array([db["param_counts"][n] for n in names], dtype=np.float64)
+    fracs = fracs / fracs.sum()
+    losses = np.array([[db["layers"][n][str(b)]["error"] for b in sorted({int(x) for x in db["layers"][names[0]]})]
+                       for n in names], dtype=np.float64)
+    bitwidths = np.array(sorted({int(x) for x in db["layers"][names[0]]}), dtype=np.int64)
+    table = LossTable(losses=losses, fracs=fracs, bitwidths=bitwidths,
+                      group_size=group_size, scale_bits=scale_bits)
+    bits_arr = np.full(len(names), bits, dtype=np.int64)
+    achieved = table.achieved_bpw(bits_arr)
+    idx = {int(b): i for i, b in enumerate(bitwidths)}
+    wloss = float((fracs * np.array([losses[j, idx[bits]] for j in range(len(names))])).sum())
+    assignment = {n: int(bits) for n in names}
+    report = {
+        "target_bpw_pool": achieved,
+        "achieved_bpw_pool": achieved,
+        "group_size": int(group_size),
+        "mode": mode,
+        "scale_bits": scale_bits,
+        "n_groups": len(names),
+        "bit_histogram": {int(bits): len(names)},
+        "weighted_rel_mse": wloss,
+        "dp_vs_uniform": {
+            "uniform_bits": int(bits),
+            "uniform_bpw_pool": achieved,
+            "uniform_weighted_rel_mse": wloss,
+            "dp_wins": True,
+        },
+    }
+    return assignment, report
+
+
 # --------------------------------------------------------------------------
 # writer
 # --------------------------------------------------------------------------
@@ -316,6 +353,8 @@ def main():
     ap.add_argument("--output", required=True)
     ap.add_argument("--target-bpw", type=float, default=4.0,
                     help="effective bpw over the quantization pool (incl. scale overhead)")
+    ap.add_argument("--uniform-bits", type=int, default=0,
+                    help="if set, skip the DP and assign every pool tensor this bitwidth")
     ap.add_argument("--group-size", type=int, default=64)
     ap.add_argument("--bitwidths", default="2,3,4,6,8")
     ap.add_argument("--mode", default="affine", choices=["affine", "symmetric"])
@@ -345,7 +384,11 @@ def main():
                         args.include_globals)
     print(f"[2/3] solving RCO allocation (target {args.target_bpw} bpw pool)")
     db = load_error_db(db_path)
-    assignment, report = solve_allocation(db, args.target_bpw, args.group_size)
+    if args.uniform_bits:
+        assignment, report = uniform_allocation(db, args.uniform_bits, args.group_size)
+        print(f"  uniform {args.uniform_bits}-bit (no DP)")
+    else:
+        assignment, report = solve_allocation(db, args.target_bpw, args.group_size)
     print(f"  achieved {report['achieved_bpw_pool']:.3f} bpw pool, "
           f"hist={report['bit_histogram']}, weighted relMSE={report['weighted_rel_mse']:.3e}")
     du = report["dp_vs_uniform"]

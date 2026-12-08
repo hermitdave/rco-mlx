@@ -74,6 +74,8 @@ ARMS = {
     "combined6": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-te6",
     "combined5": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-deadTE",
     "bf16dead": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO45-DiT-bf16deadTE",
+    "rco65te6": HOME / "Projects/ml/models/FLUX.2-klein-4B-RCO65-DiT-te6",
+    "uniform6te6": HOME / "Projects/ml/models/FLUX.2-klein-4B-uniform6-DiT-te6",
     "mlxc": HOME / "Projects/ml/models/FLUX.2-Klein-4B-4bit-mlxc-local",
     "mlxc6": HOME / "Projects/ml/models/FLUX.2-Klein-4B-6bit-mlxc-local",
     "mlxc8": HOME / "Projects/ml/models/FLUX.2-Klein-4B-8bit-mlxc-local",
