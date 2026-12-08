@@ -74,6 +74,8 @@ ARMS = {
     "u6te6": HOME / "Projects/ml/models/FLUX.2-klein-9B-uniform6-DiT-te6",
     "mlxc4": HOME / "Projects/ml/models/FLUX.2-Klein-9B-4bit-mlxc-local",
     "mlxc8": HOME / "Projects/ml/models/FLUX.2-Klein-9B-8bit-mlxc-local",
+    "rco45": HOME / "Projects/ml/models/FLUX.2-klein-9B-RCO45-DiT-te6",
+    "u4te6": HOME / "Projects/ml/models/FLUX.2-klein-9B-uniform4-DiT-te6",
 }
 
 
