@@ -104,3 +104,39 @@ to mlx-serve or to quantized weights in general.
 Size/quality context from the 512² sweep (100 prompts): mlxc4 16.73 dB /
 8.9 GB on disk, mlxc8 24.31 dB / 17 GB on disk; our u4te6 19.03 dB /
 ~11 GB resident, u6te6 21.40 dB / ~13 GB resident.
+
+## Matching the community layout (2026-12-09)
+
+Why our VAE differed: ours was the **upstream BF16 diffusers VAE** (251 keys)
+remapped key-by-key to mflux names (250) — we never quantized it. The
+community VAE is mlx-community's own: mflux-named, but with the 8 mid-block
+attention linears quantized (U32 + scales/biases, 16 extra keys -> 266). It
+is also the variant mflux's small-decoder substitution accepts; our remapped
+upstream VAE is the full VAE that trips the `post_quant_conv` shape error.
+
+The transformer/TE already matched the community layout (MLX quantized,
+U32 + scales/biases) — mlx-serve loaded them with no change. The VAE was the
+only gap. Swapping in the community VAE makes each artifact work in both
+runtimes with the same transformer/TE:
+
+| artifact (community VAE installed) | mflux | mlx-serve | vs mflux |
+|---|---|---|---|
+| u4te6 + community 4-bit VAE | generates | ready, 11.06 GB | 39.23 dB |
+| u6te6 + community 8-bit VAE | generates | ready, ~13 GB | 39.86 dB |
+
+Caveat: the community VAE is quantized at those 8 linears and its packing is
+not standard mlx group quantization (dequantize rejected the shapes), so the
+artifact carries it as-is. A BF16 VAE in the same format would require
+rebuilding from the upstream VAE + the small-decoder weights (option 1 in the
+open-issue section).
+
+The 4B needs no change: its VAE is already mflux-named from mflux's own saver,
+and it passes both runtimes (see below).
+
+## 4B re-validation (2026-12-09)
+
+An apparent mflux failure was an incomplete local download, not the release:
+my fetch pattern excluded `tokenizer/chat_template.jinja`, so the Qwen3
+tokenizer had no chat template and mflux raised on `apply_chat_template`. The
+published repo includes it. With the template present, mflux generates and the
+mlx-serve gate passes: 5.44 GB resident, 33.99 dB vs mflux at 1024² seed 42.
