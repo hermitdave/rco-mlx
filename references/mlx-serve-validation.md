@@ -140,3 +140,24 @@ my fetch pattern excluded `tokenizer/chat_template.jinja`, so the Qwen3
 tokenizer had no chat template and mflux raised on `apply_chat_template`. The
 published repo includes it. With the template present, mflux generates and the
 mlx-serve gate passes: 5.44 GB resident, 33.99 dB vs mflux at 1024² seed 42.
+
+## Native VAE attempt (2026-12-09, continued)
+
+Tried to build a self-owned mflux-named VAE with `scripts/convert_vae_mflux.py`
+(mflux's `Flux2WeightMapping`). The naming is correct (`to_out.weight`,
+250 keys) but the output is not faithful: 72 conv weights differ from the
+working community VAE (`decoder.conv_in`, resnet/upsampler convs) with
+matching shapes, and every mapping-derived variant fails mflux at
+`Flux2VAE.decode -> post_quant_conv` (weight (32,1,32,1)) — F16 and BF16,
+250 and 266 keys, with and without the community index metadata. Only the
+mflux-saved community VAE works. This supports the small-decoder
+substitution hypothesis: mflux's klein path wants the VAE exactly as mflux's
+saver emits it; a hand-remapped full VAE perturbs the substitution.
+
+Conclusion: use the mflux-saved VAE (community 4/8-bit, or the 4B's
+mflux-saved BF16 VAE). The 4B VAE is BF16 and needs no VAE quantization.
+The 9B community VAE has 8 mid-block linears quantized (~0.02 dB); a BF16
+mflux-saved 9B VAE would likely work too but hasn't been built — the real
+path is mflux `save_pretrained` (load + save, applies the small-decoder
+substitution) or the doc's option 1 (small-decoder weights from the BFL
+repo). The mapping converter is not a substitute for the saver.
