@@ -161,3 +161,18 @@ mflux-saved 9B VAE would likely work too but hasn't been built — the real
 path is mflux `save_pretrained` (load + save, applies the small-decoder
 substitution) or the doc's option 1 (small-decoder weights from the BFL
 repo). The mapping converter is not a substitute for the saver.
+
+## Pure key-rename VAE (2026-12-09, continued)
+
+A faithful full VAE built by pure key rename of the upstream BF16 VAE
+(drop `bn.num_batches_tracked`, rename `to_out.0.*` -> `to_out.*`, values
+copied verbatim) works in mflux but mlx-serve rejects it (conv error) —
+mlx-serve wants the 8 mid-block linears quantized. Hand-building that
+variant (with my `mlx.quantize` OR with the community's exact 8-quantized
+tensors) on top of the upstream non-8 weights fails mflux with an addmm
+shape error, so the community VAE is a consistent combination (its own
+non-8 + its 8-pack) that does not reproduce by hand from the local upstream
+alone. The BFL small-decoder repo is a different VAE structure
+(`decoder.mid.attn_1`, no `conv_norm_out`) — not the community VAE. The
+reliable self-build is mflux's real save path (`save_model`), not manual
+assembly. u4te6 restored to the community 4-bit VAE; clean gate 39.21 dB PASS.
