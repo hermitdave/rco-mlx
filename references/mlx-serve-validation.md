@@ -176,3 +176,22 @@ alone. The BFL small-decoder repo is a different VAE structure
 (`decoder.mid.attn_1`, no `conv_norm_out`) — not the community VAE. The
 reliable self-build is mflux's real save path (`save_model`), not manual
 assembly. u4te6 restored to the community 4-bit VAE; clean gate 39.21 dB PASS.
+
+## mflux real saver produces a working self-owned VAE (2026-12-09, follow-up)
+
+Ran mflux's actual `save_model` (not the manual mapper) on the BF16 base 9B
+(`FLUX.2-klein-9B-BF16`, `quantize=4`) to `/tmp/mflux_native_9b` and extracted
+its VAE. Result: 266 keys, 8 quantized mid-block linears (scales/biases),
+116 BF16 non-quant weights — the same layout the community VAE has. Installed
+in both 9B packs and clean-gated (mflux 1024² ref vs mlx-serve, same VAE both
+sides):
+
+- u4te6: 39.22 dB PASS (community VAE was 39.21)
+- u6te6: 39.86 dB PASS (community 8-bit VAE was 39.86)
+
+So the real saver produces a VAE that loads in BOTH runtimes, self-owned
+(no community dependency). It differs from the community VAE in 64 conv
+values (116 non-quant BF16 + 8 quantized linears) but PSNR matches, so
+functionally equivalent. The community 8-bit VAE remains the alternative if
+a 6/8-bit VAE is wanted for u6te6. Local u4te6/u6te6 now carry the
+mflux-saved VAE.
