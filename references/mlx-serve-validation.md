@@ -193,5 +193,13 @@ So the real saver produces a VAE that loads in BOTH runtimes, self-owned
 (no community dependency). It differs from the community VAE in 64 conv
 values (116 non-quant BF16 + 8 quantized linears) but PSNR matches, so
 functionally equivalent. The community 8-bit VAE remains the alternative if
-a 6/8-bit VAE is wanted for u6te6. Local u4te6/u6te6 now carry the
-mflux-saved VAE.
+a 6/8-bit VAE is wanted for u6te6. Local u4te6/u6te6 now carry the mflux-saved VAE.
+
+## Process rule (standing, 2026-12-09)
+
+All future diffuser quantizations must build the VAE through mflux's real
+save_model (load the diffusers/BF16 base in mflux with `quantize=N`, call
+`save_model(out)`, extract `out/vae/`). Do not use `scripts/convert_vae_mflux.py`
+or hand assembly to produce a shippable VAE — they are diagnostics only and
+fail one runtime. The community VAE remains an acceptable fallback, but the
+self-owned mflux-saved VAE is the default path.

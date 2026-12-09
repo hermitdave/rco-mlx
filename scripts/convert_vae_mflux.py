@@ -3,6 +3,11 @@
 
 Applies Flux2WeightMapping.get_vae_mapping() to the HF diffusers checkpoint and writes
 vae/0.safetensors + vae/model.safetensors.index.json, matching the published 4B pack layout.
+
+NOTE: This mapper is NOT a VAE saver and must not be used to produce a shippable VAE.
+For any diffuser quantization, build the VAE with mflux's real save_model (Flux2.save_model)
+and extract the vae/ component. Hand-built or mapper-produced VAEs fail one runtime (see
+references/mlx-serve-validation.md). This script is diagnostics only.
 """
 import json
 import os
