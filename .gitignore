@@ -12,3 +12,20 @@ venv/
 .DS_Store
 *.log
 .cache/
+
+# FLUX.3 scratch / large artifacts (keep repo focused)
+work/flux3_te_clean/
+work/flux3_vae/
+work/hf_dataset_te6cal/
+work/large512/
+work/large_test/
+work/sweep/
+work/*.npz
+work/*.npy
+work/flux3_dit_error_db.json
+work/download_9b.py
+work/lpips_sweep.py
+work/mlxserve_gen.py
+work/probe1024.py
+work/save_bf16_mflux.py
+work/rolling9b.py
