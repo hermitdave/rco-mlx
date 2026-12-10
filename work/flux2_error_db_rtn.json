@@ -1,0 +1,1806 @@
+{
+ "layers": {
+  "single_transformer_blocks.0.attn.to_out": {
+   "2": {
+    "error": 0.16191410078038232
+   },
+   "3": {
+    "error": 0.0376813984924675
+   },
+   "4": {
+    "error": 0.008560871708782935
+   },
+   "6": {
+    "error": 0.0004883923721557103
+   },
+   "8": {
+    "error": 2.987052858247192e-05
+   }
+  },
+  "single_transformer_blocks.0.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16487534749078148
+   },
+   "3": {
+    "error": 0.03885224933504478
+   },
+   "4": {
+    "error": 0.008824772797406098
+   },
+   "6": {
+    "error": 0.0005036844668917528
+   },
+   "8": {
+    "error": 3.079040510636133e-05
+   }
+  },
+  "single_transformer_blocks.1.attn.to_out": {
+   "2": {
+    "error": 0.16006120560844717
+   },
+   "3": {
+    "error": 0.03723771553703276
+   },
+   "4": {
+    "error": 0.008473854105963846
+   },
+   "6": {
+    "error": 0.0004836049145361496
+   },
+   "8": {
+    "error": 2.9560147783565673e-05
+   }
+  },
+  "single_transformer_blocks.1.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16351921355373414
+   },
+   "3": {
+    "error": 0.03834632525643704
+   },
+   "4": {
+    "error": 0.008714183109337735
+   },
+   "6": {
+    "error": 0.0004973726768645412
+   },
+   "8": {
+    "error": 3.039976122106711e-05
+   }
+  },
+  "single_transformer_blocks.10.attn.to_out": {
+   "2": {
+    "error": 0.16149326414704251
+   },
+   "3": {
+    "error": 0.037559137478538784
+   },
+   "4": {
+    "error": 0.008535164404747551
+   },
+   "6": {
+    "error": 0.00048715089120118164
+   },
+   "8": {
+    "error": 2.978177741404913e-05
+   }
+  },
+  "single_transformer_blocks.10.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16787491318904893
+   },
+   "3": {
+    "error": 0.03918176691873451
+   },
+   "4": {
+    "error": 0.008882452109393953
+   },
+   "6": {
+    "error": 0.000506725884653961
+   },
+   "8": {
+    "error": 3.0961628201610106e-05
+   }
+  },
+  "single_transformer_blocks.11.attn.to_out": {
+   "2": {
+    "error": 0.16169628117802812
+   },
+   "3": {
+    "error": 0.03759654505307835
+   },
+   "4": {
+    "error": 0.008545178719107066
+   },
+   "6": {
+    "error": 0.0004875005463700398
+   },
+   "8": {
+    "error": 2.9809298668025037e-05
+   }
+  },
+  "single_transformer_blocks.11.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.17053954136894356
+   },
+   "3": {
+    "error": 0.039809804399749224
+   },
+   "4": {
+    "error": 0.009017251680734112
+   },
+   "6": {
+    "error": 0.000514184929163768
+   },
+   "8": {
+    "error": 3.1426501258532064e-05
+   }
+  },
+  "single_transformer_blocks.12.attn.to_out": {
+   "2": {
+    "error": 0.16184152782838868
+   },
+   "3": {
+    "error": 0.03762761845878567
+   },
+   "4": {
+    "error": 0.008552095481875339
+   },
+   "6": {
+    "error": 0.00048795233737755503
+   },
+   "8": {
+    "error": 2.9832859380932168e-05
+   }
+  },
+  "single_transformer_blocks.12.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16911226882598446
+   },
+   "3": {
+    "error": 0.03937519744724122
+   },
+   "4": {
+    "error": 0.008918593973744742
+   },
+   "6": {
+    "error": 0.000508784939771104
+   },
+   "8": {
+    "error": 3.1087975846280554e-05
+   }
+  },
+  "single_transformer_blocks.13.attn.to_out": {
+   "2": {
+    "error": 0.16216616806821224
+   },
+   "3": {
+    "error": 0.03775233646291237
+   },
+   "4": {
+    "error": 0.008575036563154236
+   },
+   "6": {
+    "error": 0.0004891862590745798
+   },
+   "8": {
+    "error": 2.991781318068194e-05
+   }
+  },
+  "single_transformer_blocks.13.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16578461116845072
+   },
+   "3": {
+    "error": 0.038668836366862094
+   },
+   "4": {
+    "error": 0.008770207953495498
+   },
+   "6": {
+    "error": 0.0005003127993387442
+   },
+   "8": {
+    "error": 3.057391113533557e-05
+   }
+  },
+  "single_transformer_blocks.14.attn.to_out": {
+   "2": {
+    "error": 0.1638101294077883
+   },
+   "3": {
+    "error": 0.038073728556748364
+   },
+   "4": {
+    "error": 0.008642314903527562
+   },
+   "6": {
+    "error": 0.0004930976750164122
+   },
+   "8": {
+    "error": 3.0157249030918922e-05
+   }
+  },
+  "single_transformer_blocks.14.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16795449097601742
+   },
+   "3": {
+    "error": 0.03914831594029943
+   },
+   "4": {
+    "error": 0.0088658220442865
+   },
+   "6": {
+    "error": 0.0005057744955738463
+   },
+   "8": {
+    "error": 3.090761848610554e-05
+   }
+  },
+  "single_transformer_blocks.15.attn.to_out": {
+   "2": {
+    "error": 0.16365750377315544
+   },
+   "3": {
+    "error": 0.03807236066090384
+   },
+   "4": {
+    "error": 0.008639429977535624
+   },
+   "6": {
+    "error": 0.0004932231794282616
+   },
+   "8": {
+    "error": 3.0138399689385753e-05
+   }
+  },
+  "single_transformer_blocks.15.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.17241304002777724
+   },
+   "3": {
+    "error": 0.040179179001097784
+   },
+   "4": {
+    "error": 0.009086663888460281
+   },
+   "6": {
+    "error": 0.0005181926032051857
+   },
+   "8": {
+    "error": 3.165927602526778e-05
+   }
+  },
+  "single_transformer_blocks.16.attn.to_out": {
+   "2": {
+    "error": 0.16514569218022032
+   },
+   "3": {
+    "error": 0.03842851243775926
+   },
+   "4": {
+    "error": 0.008719008310345536
+   },
+   "6": {
+    "error": 0.0004973320244908574
+   },
+   "8": {
+    "error": 3.0391705378478376e-05
+   }
+  },
+  "single_transformer_blocks.16.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.17454658223269007
+   },
+   "3": {
+    "error": 0.04060469884360982
+   },
+   "4": {
+    "error": 0.009173086290312592
+   },
+   "6": {
+    "error": 0.0005229584540575292
+   },
+   "8": {
+    "error": 3.1953462109312896e-05
+   }
+  },
+  "single_transformer_blocks.17.attn.to_out": {
+   "2": {
+    "error": 0.16515740724957434
+   },
+   "3": {
+    "error": 0.03841068959702866
+   },
+   "4": {
+    "error": 0.008714001233606114
+   },
+   "6": {
+    "error": 0.0004973169759252929
+   },
+   "8": {
+    "error": 3.0384537704733524e-05
+   }
+  },
+  "single_transformer_blocks.17.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.1847601577176507
+   },
+   "3": {
+    "error": 0.04310107491099149
+   },
+   "4": {
+    "error": 0.009711602292636793
+   },
+   "6": {
+    "error": 0.0005532509765158356
+   },
+   "8": {
+    "error": 3.3795009708842567e-05
+   }
+  },
+  "single_transformer_blocks.18.attn.to_out": {
+   "2": {
+    "error": 0.16627780809462622
+   },
+   "3": {
+    "error": 0.03872522722408692
+   },
+   "4": {
+    "error": 0.008776114949687875
+   },
+   "6": {
+    "error": 0.000500808296258354
+   },
+   "8": {
+    "error": 3.061220167624139e-05
+   }
+  },
+  "single_transformer_blocks.18.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.19138499130800093
+   },
+   "3": {
+    "error": 0.04515590586823266
+   },
+   "4": {
+    "error": 0.010167519262103243
+   },
+   "6": {
+    "error": 0.000579232809660227
+   },
+   "8": {
+    "error": 3.5380763023816375e-05
+   }
+  },
+  "single_transformer_blocks.19.attn.to_out": {
+   "2": {
+    "error": 0.171425206627913
+   },
+   "3": {
+    "error": 0.039887664836856636
+   },
+   "4": {
+    "error": 0.00902259916893745
+   },
+   "6": {
+    "error": 0.0005145456269766833
+   },
+   "8": {
+    "error": 3.142447453525537e-05
+   }
+  },
+  "single_transformer_blocks.19.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.22253126560198225
+   },
+   "3": {
+    "error": 0.056658771935231354
+   },
+   "4": {
+    "error": 0.013011261067776551
+   },
+   "6": {
+    "error": 0.0007422039627397697
+   },
+   "8": {
+    "error": 4.53137570520719e-05
+   }
+  },
+  "single_transformer_blocks.2.attn.to_out": {
+   "2": {
+    "error": 0.16054577300096454
+   },
+   "3": {
+    "error": 0.037374746801229694
+   },
+   "4": {
+    "error": 0.008497381192555617
+   },
+   "6": {
+    "error": 0.0004850128943201547
+   },
+   "8": {
+    "error": 2.9647277401981363e-05
+   }
+  },
+  "single_transformer_blocks.2.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.1637742964156595
+   },
+   "3": {
+    "error": 0.038370910520239734
+   },
+   "4": {
+    "error": 0.008715632263728687
+   },
+   "6": {
+    "error": 0.0004974729095867438
+   },
+   "8": {
+    "error": 3.040076181896517e-05
+   }
+  },
+  "single_transformer_blocks.3.attn.to_out": {
+   "2": {
+    "error": 0.16157946660216818
+   },
+   "3": {
+    "error": 0.03760063887809618
+   },
+   "4": {
+    "error": 0.0085429364583275
+   },
+   "6": {
+    "error": 0.00048761995804765245
+   },
+   "8": {
+    "error": 2.9805032357069047e-05
+   }
+  },
+  "single_transformer_blocks.3.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.1647054345747456
+   },
+   "3": {
+    "error": 0.03857886999578205
+   },
+   "4": {
+    "error": 0.008763203857990908
+   },
+   "6": {
+    "error": 0.0005001553727237999
+   },
+   "8": {
+    "error": 3.055269456913142e-05
+   }
+  },
+  "single_transformer_blocks.4.attn.to_out": {
+   "2": {
+    "error": 0.16360317690077794
+   },
+   "3": {
+    "error": 0.03812928478930761
+   },
+   "4": {
+    "error": 0.008652823716834018
+   },
+   "6": {
+    "error": 0.0004940212708185994
+   },
+   "8": {
+    "error": 3.0191574798125525e-05
+   }
+  },
+  "single_transformer_blocks.4.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16421573609261014
+   },
+   "3": {
+    "error": 0.03844040902633961
+   },
+   "4": {
+    "error": 0.008733240907585323
+   },
+   "6": {
+    "error": 0.000498208331602254
+   },
+   "8": {
+    "error": 3.0437396476331072e-05
+   }
+  },
+  "single_transformer_blocks.5.attn.to_out": {
+   "2": {
+    "error": 0.16653564903027304
+   },
+   "3": {
+    "error": 0.03889260466544088
+   },
+   "4": {
+    "error": 0.008822923121038523
+   },
+   "6": {
+    "error": 0.0005034873497121121
+   },
+   "8": {
+    "error": 3.076490689630792e-05
+   }
+  },
+  "single_transformer_blocks.5.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.1658787882138814
+   },
+   "3": {
+    "error": 0.038843235031036365
+   },
+   "4": {
+    "error": 0.008816044424021114
+   },
+   "6": {
+    "error": 0.0005029709713444012
+   },
+   "8": {
+    "error": 3.072430731580504e-05
+   }
+  },
+  "single_transformer_blocks.6.attn.to_out": {
+   "2": {
+    "error": 0.1562298744859202
+   },
+   "3": {
+    "error": 0.03637159920007562
+   },
+   "4": {
+    "error": 0.008294002673166635
+   },
+   "6": {
+    "error": 0.00047345428082796705
+   },
+   "8": {
+    "error": 2.894643508237364e-05
+   }
+  },
+  "single_transformer_blocks.6.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16645856081312416
+   },
+   "3": {
+    "error": 0.03919708406351382
+   },
+   "4": {
+    "error": 0.008921615339102932
+   },
+   "6": {
+    "error": 0.000508979466656035
+   },
+   "8": {
+    "error": 3.112317302390972e-05
+   }
+  },
+  "single_transformer_blocks.7.attn.to_out": {
+   "2": {
+    "error": 0.15829493702419217
+   },
+   "3": {
+    "error": 0.03684086119866503
+   },
+   "4": {
+    "error": 0.008388957623062557
+   },
+   "6": {
+    "error": 0.00047882952954822385
+   },
+   "8": {
+    "error": 2.9266479234194013e-05
+   }
+  },
+  "single_transformer_blocks.7.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16843090858887236
+   },
+   "3": {
+    "error": 0.03942382198300327
+   },
+   "4": {
+    "error": 0.00893711098689963
+   },
+   "6": {
+    "error": 0.0005099253094248071
+   },
+   "8": {
+    "error": 3.1166354618278196e-05
+   }
+  },
+  "single_transformer_blocks.8.attn.to_out": {
+   "2": {
+    "error": 0.16008463875411805
+   },
+   "3": {
+    "error": 0.03724890727613427
+   },
+   "4": {
+    "error": 0.008464624441507914
+   },
+   "6": {
+    "error": 0.00048326266751994707
+   },
+   "8": {
+    "error": 2.9539621854623963e-05
+   }
+  },
+  "single_transformer_blocks.8.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16634595783420086
+   },
+   "3": {
+    "error": 0.03891987353077475
+   },
+   "4": {
+    "error": 0.00883405584155918
+   },
+   "6": {
+    "error": 0.0005040844997013435
+   },
+   "8": {
+    "error": 3.0803103110228665e-05
+   }
+  },
+  "single_transformer_blocks.9.attn.to_out": {
+   "2": {
+    "error": 0.1614875861408353
+   },
+   "3": {
+    "error": 0.03755484829449896
+   },
+   "4": {
+    "error": 0.008533046466813481
+   },
+   "6": {
+    "error": 0.00048705783575545426
+   },
+   "8": {
+    "error": 2.9783272857663112e-05
+   }
+  },
+  "single_transformer_blocks.9.attn.to_qkv_mlp_proj": {
+   "2": {
+    "error": 0.16817514816679527
+   },
+   "3": {
+    "error": 0.0393678189469474
+   },
+   "4": {
+    "error": 0.008926698659178984
+   },
+   "6": {
+    "error": 0.0005091682743323566
+   },
+   "8": {
+    "error": 3.112502044246204e-05
+   }
+  },
+  "transformer_blocks.0.attn.add_k_proj": {
+   "2": {
+    "error": 0.1557115026908117
+   },
+   "3": {
+    "error": 0.03599435418025002
+   },
+   "4": {
+    "error": 0.008204085596411887
+   },
+   "6": {
+    "error": 0.0004683627373703583
+   },
+   "8": {
+    "error": 2.8603641917431265e-05
+   }
+  },
+  "transformer_blocks.0.attn.add_q_proj": {
+   "2": {
+    "error": 0.15374524143800158
+   },
+   "3": {
+    "error": 0.03567000154731484
+   },
+   "4": {
+    "error": 0.008143159142848258
+   },
+   "6": {
+    "error": 0.0004649162003863736
+   },
+   "8": {
+    "error": 2.842007084968111e-05
+   }
+  },
+  "transformer_blocks.0.attn.add_v_proj": {
+   "2": {
+    "error": 0.15272287672396703
+   },
+   "3": {
+    "error": 0.03553676616351845
+   },
+   "4": {
+    "error": 0.008121079479482315
+   },
+   "6": {
+    "error": 0.0004639330088800232
+   },
+   "8": {
+    "error": 2.8332135457966356e-05
+   }
+  },
+  "transformer_blocks.0.attn.to_add_out": {
+   "2": {
+    "error": 0.14269042724207218
+   },
+   "3": {
+    "error": 0.0331038677929749
+   },
+   "4": {
+    "error": 0.007611663898839485
+   },
+   "6": {
+    "error": 0.0004348795078192084
+   },
+   "8": {
+    "error": 2.662805776215586e-05
+   }
+  },
+  "transformer_blocks.0.attn.to_k": {
+   "2": {
+    "error": 0.187285460564441
+   },
+   "3": {
+    "error": 0.045725276671820414
+   },
+   "4": {
+    "error": 0.010365443472609665
+   },
+   "6": {
+    "error": 0.0005914501691586877
+   },
+   "8": {
+    "error": 3.607324699210309e-05
+   }
+  },
+  "transformer_blocks.0.attn.to_out.0": {
+   "2": {
+    "error": 0.14792296801230082
+   },
+   "3": {
+    "error": 0.03438759285054113
+   },
+   "4": {
+    "error": 0.00788318512323477
+   },
+   "6": {
+    "error": 0.00045037027567463217
+   },
+   "8": {
+    "error": 2.7505291601603058e-05
+   }
+  },
+  "transformer_blocks.0.attn.to_q": {
+   "2": {
+    "error": 0.17599205363377154
+   },
+   "3": {
+    "error": 0.040982838209621716
+   },
+   "4": {
+    "error": 0.00927649439318647
+   },
+   "6": {
+    "error": 0.0005295767860639336
+   },
+   "8": {
+    "error": 3.235309480719948e-05
+   }
+  },
+  "transformer_blocks.0.attn.to_v": {
+   "2": {
+    "error": 0.18896545599672052
+   },
+   "3": {
+    "error": 0.04302501625470878
+   },
+   "4": {
+    "error": 0.009655048000913762
+   },
+   "6": {
+    "error": 0.0005498374127332564
+   },
+   "8": {
+    "error": 3.35717855266278e-05
+   }
+  },
+  "transformer_blocks.0.ff.linear_in": {
+   "2": {
+    "error": 0.17174586463856945
+   },
+   "3": {
+    "error": 0.03998074891254787
+   },
+   "4": {
+    "error": 0.009047345584288548
+   },
+   "6": {
+    "error": 0.0005157223367728527
+   },
+   "8": {
+    "error": 3.151373123549515e-05
+   }
+  },
+  "transformer_blocks.0.ff.linear_out": {
+   "2": {
+    "error": 0.18425400757842184
+   },
+   "3": {
+    "error": 0.04475844628263903
+   },
+   "4": {
+    "error": 0.010145293306423083
+   },
+   "6": {
+    "error": 0.0005781057142952182
+   },
+   "8": {
+    "error": 3.533008070743373e-05
+   }
+  },
+  "transformer_blocks.0.ff_context.linear_in": {
+   "2": {
+    "error": 0.15415804607729408
+   },
+   "3": {
+    "error": 0.03590892491357139
+   },
+   "4": {
+    "error": 0.008200321260753327
+   },
+   "6": {
+    "error": 0.00046802292680807637
+   },
+   "8": {
+    "error": 2.8645295713068542e-05
+   }
+  },
+  "transformer_blocks.0.ff_context.linear_out": {
+   "2": {
+    "error": 0.15204608481186976
+   },
+   "3": {
+    "error": 0.03540794418783918
+   },
+   "4": {
+    "error": 0.008094639689099884
+   },
+   "6": {
+    "error": 0.00046227264927720173
+   },
+   "8": {
+    "error": 2.8278665794986095e-05
+   }
+  },
+  "transformer_blocks.1.attn.add_k_proj": {
+   "2": {
+    "error": 0.15323246093926823
+   },
+   "3": {
+    "error": 0.03569913397658262
+   },
+   "4": {
+    "error": 0.008150898586125697
+   },
+   "6": {
+    "error": 0.00046530961641019785
+   },
+   "8": {
+    "error": 2.844811456030116e-05
+   }
+  },
+  "transformer_blocks.1.attn.add_q_proj": {
+   "2": {
+    "error": 0.1541649282205809
+   },
+   "3": {
+    "error": 0.035886976071209845
+   },
+   "4": {
+    "error": 0.008193320048672629
+   },
+   "6": {
+    "error": 0.0004678550930529667
+   },
+   "8": {
+    "error": 2.860846415321154e-05
+   }
+  },
+  "transformer_blocks.1.attn.add_v_proj": {
+   "2": {
+    "error": 0.1531706847415184
+   },
+   "3": {
+    "error": 0.035667267715455926
+   },
+   "4": {
+    "error": 0.008151076732600335
+   },
+   "6": {
+    "error": 0.0004656585265351182
+   },
+   "8": {
+    "error": 2.8452140673593557e-05
+   }
+  },
+  "transformer_blocks.1.attn.to_add_out": {
+   "2": {
+    "error": 0.14512124652397596
+   },
+   "3": {
+    "error": 0.03371811746666671
+   },
+   "4": {
+    "error": 0.007734953443596938
+   },
+   "6": {
+    "error": 0.00044237608034454267
+   },
+   "8": {
+    "error": 2.701759858034832e-05
+   }
+  },
+  "transformer_blocks.1.attn.to_k": {
+   "2": {
+    "error": 0.16721105674116965
+   },
+   "3": {
+    "error": 0.03899896097309626
+   },
+   "4": {
+    "error": 0.008849522287767983
+   },
+   "6": {
+    "error": 0.0005045313152601131
+   },
+   "8": {
+    "error": 3.084765280375568e-05
+   }
+  },
+  "transformer_blocks.1.attn.to_out.0": {
+   "2": {
+    "error": 0.14939121531825578
+   },
+   "3": {
+    "error": 0.034743871447951116
+   },
+   "4": {
+    "error": 0.00795729493926543
+   },
+   "6": {
+    "error": 0.00045435882496809614
+   },
+   "8": {
+    "error": 2.779337671861331e-05
+   }
+  },
+  "transformer_blocks.1.attn.to_q": {
+   "2": {
+    "error": 0.16643536312373555
+   },
+   "3": {
+    "error": 0.038892073084656476
+   },
+   "4": {
+    "error": 0.00883233296885581
+   },
+   "6": {
+    "error": 0.0005036688624015377
+   },
+   "8": {
+    "error": 3.0773543414486e-05
+   }
+  },
+  "transformer_blocks.1.attn.to_v": {
+   "2": {
+    "error": 0.16660832241636622
+   },
+   "3": {
+    "error": 0.03874622798722695
+   },
+   "4": {
+    "error": 0.008784577416987724
+   },
+   "6": {
+    "error": 0.0005011474110585464
+   },
+   "8": {
+    "error": 3.064494599168301e-05
+   }
+  },
+  "transformer_blocks.1.ff.linear_in": {
+   "2": {
+    "error": 0.16345981682206331
+   },
+   "3": {
+    "error": 0.038105146189614976
+   },
+   "4": {
+    "error": 0.008655105747740768
+   },
+   "6": {
+    "error": 0.0004939601044345157
+   },
+   "8": {
+    "error": 3.0183966755171128e-05
+   }
+  },
+  "transformer_blocks.1.ff.linear_out": {
+   "2": {
+    "error": 0.1647756538028472
+   },
+   "3": {
+    "error": 0.03825112118082807
+   },
+   "4": {
+    "error": 0.008678450121333859
+   },
+   "6": {
+    "error": 0.0004949128627212534
+   },
+   "8": {
+    "error": 3.0263402410428494e-05
+   }
+  },
+  "transformer_blocks.1.ff_context.linear_in": {
+   "2": {
+    "error": 0.15447355699186777
+   },
+   "3": {
+    "error": 0.03598611721174686
+   },
+   "4": {
+    "error": 0.008219231164650507
+   },
+   "6": {
+    "error": 0.0004692846917073579
+   },
+   "8": {
+    "error": 2.871083361774852e-05
+   }
+  },
+  "transformer_blocks.1.ff_context.linear_out": {
+   "2": {
+    "error": 0.15281826199199472
+   },
+   "3": {
+    "error": 0.03558403896082274
+   },
+   "4": {
+    "error": 0.008132317028980185
+   },
+   "6": {
+    "error": 0.00046444234517511903
+   },
+   "8": {
+    "error": 2.840999166811122e-05
+   }
+  },
+  "transformer_blocks.2.attn.add_k_proj": {
+   "2": {
+    "error": 0.15432411115257783
+   },
+   "3": {
+    "error": 0.035917734055569576
+   },
+   "4": {
+    "error": 0.008205917143653573
+   },
+   "6": {
+    "error": 0.0004681887585685386
+   },
+   "8": {
+    "error": 2.8605833951179002e-05
+   }
+  },
+  "transformer_blocks.2.attn.add_q_proj": {
+   "2": {
+    "error": 0.15427101196703058
+   },
+   "3": {
+    "error": 0.03593385763230553
+   },
+   "4": {
+    "error": 0.008197082506562883
+   },
+   "6": {
+    "error": 0.00046805226361564304
+   },
+   "8": {
+    "error": 2.8609686929040383e-05
+   }
+  },
+  "transformer_blocks.2.attn.add_v_proj": {
+   "2": {
+    "error": 0.1533998266146925
+   },
+   "3": {
+    "error": 0.03573745299196203
+   },
+   "4": {
+    "error": 0.00816094363447596
+   },
+   "6": {
+    "error": 0.0004656784586129148
+   },
+   "8": {
+    "error": 2.8485901223960018e-05
+   }
+  },
+  "transformer_blocks.2.attn.to_add_out": {
+   "2": {
+    "error": 0.14772394035391728
+   },
+   "3": {
+    "error": 0.03432046699172
+   },
+   "4": {
+    "error": 0.007870510420354136
+   },
+   "6": {
+    "error": 0.000449938343313412
+   },
+   "8": {
+    "error": 2.7468174972486937e-05
+   }
+  },
+  "transformer_blocks.2.attn.to_k": {
+   "2": {
+    "error": 0.1683263249294631
+   },
+   "3": {
+    "error": 0.03933942835065634
+   },
+   "4": {
+    "error": 0.008913750867208166
+   },
+   "6": {
+    "error": 0.000508922262423637
+   },
+   "8": {
+    "error": 3.1069197215260205e-05
+   }
+  },
+  "transformer_blocks.2.attn.to_out.0": {
+   "2": {
+    "error": 0.15081785053195151
+   },
+   "3": {
+    "error": 0.03510799722439489
+   },
+   "4": {
+    "error": 0.008035032470762243
+   },
+   "6": {
+    "error": 0.00045873382650904194
+   },
+   "8": {
+    "error": 2.8028881949403252e-05
+   }
+  },
+  "transformer_blocks.2.attn.to_q": {
+   "2": {
+    "error": 0.16349805199452572
+   },
+   "3": {
+    "error": 0.038124975485852815
+   },
+   "4": {
+    "error": 0.008668256160063356
+   },
+   "6": {
+    "error": 0.0004945615504869936
+   },
+   "8": {
+    "error": 3.0209243747617927e-05
+   }
+  },
+  "transformer_blocks.2.attn.to_v": {
+   "2": {
+    "error": 0.1693946693617422
+   },
+   "3": {
+    "error": 0.039359252149061094
+   },
+   "4": {
+    "error": 0.008902665521459125
+   },
+   "6": {
+    "error": 0.0005077530799325596
+   },
+   "8": {
+    "error": 3.103704989401407e-05
+   }
+  },
+  "transformer_blocks.2.ff.linear_in": {
+   "2": {
+    "error": 0.1627919472851889
+   },
+   "3": {
+    "error": 0.0379069276111384
+   },
+   "4": {
+    "error": 0.008613448536760578
+   },
+   "6": {
+    "error": 0.0004913824568852564
+   },
+   "8": {
+    "error": 3.003819526460045e-05
+   }
+  },
+  "transformer_blocks.2.ff.linear_out": {
+   "2": {
+    "error": 0.16378991011644664
+   },
+   "3": {
+    "error": 0.03807290422259901
+   },
+   "4": {
+    "error": 0.008642653131196323
+   },
+   "6": {
+    "error": 0.0004930730326567571
+   },
+   "8": {
+    "error": 3.0147168351891094e-05
+   }
+  },
+  "transformer_blocks.2.ff_context.linear_in": {
+   "2": {
+    "error": 0.15469488960108232
+   },
+   "3": {
+    "error": 0.03603701782978606
+   },
+   "4": {
+    "error": 0.008225040540763708
+   },
+   "6": {
+    "error": 0.0004697103260122698
+   },
+   "8": {
+    "error": 2.873001928449292e-05
+   }
+  },
+  "transformer_blocks.2.ff_context.linear_out": {
+   "2": {
+    "error": 0.15408941635289072
+   },
+   "3": {
+    "error": 0.03587167360109092
+   },
+   "4": {
+    "error": 0.00819106781857369
+   },
+   "6": {
+    "error": 0.0004678213810505915
+   },
+   "8": {
+    "error": 2.8608686041917734e-05
+   }
+  },
+  "transformer_blocks.3.attn.add_k_proj": {
+   "2": {
+    "error": 0.15594688339578183
+   },
+   "3": {
+    "error": 0.036276591650171906
+   },
+   "4": {
+    "error": 0.008273900426745447
+   },
+   "6": {
+    "error": 0.0004723987105869983
+   },
+   "8": {
+    "error": 2.8876539888503095e-05
+   }
+  },
+  "transformer_blocks.3.attn.add_q_proj": {
+   "2": {
+    "error": 0.15443154525156155
+   },
+   "3": {
+    "error": 0.03594855233128464
+   },
+   "4": {
+    "error": 0.008209436700009875
+   },
+   "6": {
+    "error": 0.00046841827553010975
+   },
+   "8": {
+    "error": 2.863956273790809e-05
+   }
+  },
+  "transformer_blocks.3.attn.add_v_proj": {
+   "2": {
+    "error": 0.1542932559137413
+   },
+   "3": {
+    "error": 0.035950869038857136
+   },
+   "4": {
+    "error": 0.008200881114991876
+   },
+   "6": {
+    "error": 0.0004686807798685369
+   },
+   "8": {
+    "error": 2.8640305180811185e-05
+   }
+  },
+  "transformer_blocks.3.attn.to_add_out": {
+   "2": {
+    "error": 0.1478899262782513
+   },
+   "3": {
+    "error": 0.034375025190509195
+   },
+   "4": {
+    "error": 0.007886541038415367
+   },
+   "6": {
+    "error": 0.0004504687627278362
+   },
+   "8": {
+    "error": 2.7493241015569565e-05
+   }
+  },
+  "transformer_blocks.3.attn.to_k": {
+   "2": {
+    "error": 0.17040562571584913
+   },
+   "3": {
+    "error": 0.03974071364569813
+   },
+   "4": {
+    "error": 0.00901157292768829
+   },
+   "6": {
+    "error": 0.0005143732850759208
+   },
+   "8": {
+    "error": 3.1430184847831895e-05
+   }
+  },
+  "transformer_blocks.3.attn.to_out.0": {
+   "2": {
+    "error": 0.15222733273503136
+   },
+   "3": {
+    "error": 0.03543995751138384
+   },
+   "4": {
+    "error": 0.008097413821615789
+   },
+   "6": {
+    "error": 0.0004627085437722102
+   },
+   "8": {
+    "error": 2.8258915755529525e-05
+   }
+  },
+  "transformer_blocks.3.attn.to_q": {
+   "2": {
+    "error": 0.16189056538568336
+   },
+   "3": {
+    "error": 0.03772002986601695
+   },
+   "4": {
+    "error": 0.00856724840247102
+   },
+   "6": {
+    "error": 0.0004890329313544888
+   },
+   "8": {
+    "error": 2.9888424718988158e-05
+   }
+  },
+  "transformer_blocks.3.attn.to_v": {
+   "2": {
+    "error": 0.18026834369944167
+   },
+   "3": {
+    "error": 0.04179326299996504
+   },
+   "4": {
+    "error": 0.009416047768893621
+   },
+   "6": {
+    "error": 0.00053666414536775
+   },
+   "8": {
+    "error": 3.278397473547192e-05
+   }
+  },
+  "transformer_blocks.3.ff.linear_in": {
+   "2": {
+    "error": 0.16279928175644576
+   },
+   "3": {
+    "error": 0.037889158434678376
+   },
+   "4": {
+    "error": 0.008608070450367893
+   },
+   "6": {
+    "error": 0.0004912640126657586
+   },
+   "8": {
+    "error": 3.0017050227553925e-05
+   }
+  },
+  "transformer_blocks.3.ff.linear_out": {
+   "2": {
+    "error": 0.16350119119872272
+   },
+   "3": {
+    "error": 0.03805482703770698
+   },
+   "4": {
+    "error": 0.008637468523358742
+   },
+   "6": {
+    "error": 0.0004928214188992203
+   },
+   "8": {
+    "error": 3.0130964374120238e-05
+   }
+  },
+  "transformer_blocks.3.ff_context.linear_in": {
+   "2": {
+    "error": 0.15485018562466488
+   },
+   "3": {
+    "error": 0.03604992640025005
+   },
+   "4": {
+    "error": 0.008232830285616562
+   },
+   "6": {
+    "error": 0.00047017401358240713
+   },
+   "8": {
+    "error": 2.8747129939722357e-05
+   }
+  },
+  "transformer_blocks.3.ff_context.linear_out": {
+   "2": {
+    "error": 0.1547839265640793
+   },
+   "3": {
+    "error": 0.03605926344451687
+   },
+   "4": {
+    "error": 0.008224911381434144
+   },
+   "6": {
+    "error": 0.0004698928791351395
+   },
+   "8": {
+    "error": 2.8726225318829054e-05
+   }
+  },
+  "transformer_blocks.4.attn.add_k_proj": {
+   "2": {
+    "error": 0.15799869777391878
+   },
+   "3": {
+    "error": 0.03672366722091331
+   },
+   "4": {
+    "error": 0.008368896545863678
+   },
+   "6": {
+    "error": 0.0004777079780657372
+   },
+   "8": {
+    "error": 2.9193456201538856e-05
+   }
+  },
+  "transformer_blocks.4.attn.add_q_proj": {
+   "2": {
+    "error": 0.15549731324001037
+   },
+   "3": {
+    "error": 0.03619292067276214
+   },
+   "4": {
+    "error": 0.008252032294243485
+   },
+   "6": {
+    "error": 0.0004712619334323424
+   },
+   "8": {
+    "error": 2.8814869016962874e-05
+   }
+  },
+  "transformer_blocks.4.attn.add_v_proj": {
+   "2": {
+    "error": 0.15653590790567232
+   },
+   "3": {
+    "error": 0.036459832871548414
+   },
+   "4": {
+    "error": 0.008308370271755666
+   },
+   "6": {
+    "error": 0.000474218298317234
+   },
+   "8": {
+    "error": 2.8973164274727155e-05
+   }
+  },
+  "transformer_blocks.4.attn.to_add_out": {
+   "2": {
+    "error": 0.15011319510557408
+   },
+   "3": {
+    "error": 0.034940026540983875
+   },
+   "4": {
+    "error": 0.00799900324346258
+   },
+   "6": {
+    "error": 0.0004566779572868225
+   },
+   "8": {
+    "error": 2.7866651941040568e-05
+   }
+  },
+  "transformer_blocks.4.attn.to_k": {
+   "2": {
+    "error": 0.17190067164081
+   },
+   "3": {
+    "error": 0.039998713907418444
+   },
+   "4": {
+    "error": 0.009046587973427616
+   },
+   "6": {
+    "error": 0.0005160311854367091
+   },
+   "8": {
+    "error": 3.155260106296048e-05
+   }
+  },
+  "transformer_blocks.4.attn.to_out.0": {
+   "2": {
+    "error": 0.15209444545862677
+   },
+   "3": {
+    "error": 0.03538230617451993
+   },
+   "4": {
+    "error": 0.008097880142089944
+   },
+   "6": {
+    "error": 0.00046260790944255173
+   },
+   "8": {
+    "error": 2.8228897596844177e-05
+   }
+  },
+  "transformer_blocks.4.attn.to_q": {
+   "2": {
+    "error": 0.16445171460839508
+   },
+   "3": {
+    "error": 0.0382901847082713
+   },
+   "4": {
+    "error": 0.008695343314717056
+   },
+   "6": {
+    "error": 0.0004961517587605595
+   },
+   "8": {
+    "error": 3.0327366562192966e-05
+   }
+  },
+  "transformer_blocks.4.attn.to_v": {
+   "2": {
+    "error": 0.17168243600934754
+   },
+   "3": {
+    "error": 0.03995208487617697
+   },
+   "4": {
+    "error": 0.009031637138443571
+   },
+   "6": {
+    "error": 0.0005155496403748921
+   },
+   "8": {
+    "error": 3.146351944474268e-05
+   }
+  },
+  "transformer_blocks.4.ff.linear_in": {
+   "2": {
+    "error": 0.1631362297138591
+   },
+   "3": {
+    "error": 0.03797298018559017
+   },
+   "4": {
+    "error": 0.008622675222314457
+   },
+   "6": {
+    "error": 0.000492080517310043
+   },
+   "8": {
+    "error": 3.0069898088404154e-05
+   }
+  },
+  "transformer_blocks.4.ff.linear_out": {
+   "2": {
+    "error": 0.1606266194984202
+   },
+   "3": {
+    "error": 0.03740314286093073
+   },
+   "4": {
+    "error": 0.008504820403145288
+   },
+   "6": {
+    "error": 0.0004855615047676297
+   },
+   "8": {
+    "error": 2.9670415778546e-05
+   }
+  },
+  "transformer_blocks.4.ff_context.linear_in": {
+   "2": {
+    "error": 0.15606600483582744
+   },
+   "3": {
+    "error": 0.036329580560759835
+   },
+   "4": {
+    "error": 0.008287452213495885
+   },
+   "6": {
+    "error": 0.0004731927678813743
+   },
+   "8": {
+    "error": 2.893361661096641e-05
+   }
+  },
+  "transformer_blocks.4.ff_context.linear_out": {
+   "2": {
+    "error": 0.15615263860820602
+   },
+   "3": {
+    "error": 0.036353724864825056
+   },
+   "4": {
+    "error": 0.00829312863332962
+   },
+   "6": {
+    "error": 0.00047338989870413943
+   },
+   "8": {
+    "error": 2.8940415136126468e-05
+   }
+  }
+ },
+ "param_counts": {
+  "single_transformer_blocks.0.attn.to_out": 37748736,
+  "single_transformer_blocks.0.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.1.attn.to_out": 37748736,
+  "single_transformer_blocks.1.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.10.attn.to_out": 37748736,
+  "single_transformer_blocks.10.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.11.attn.to_out": 37748736,
+  "single_transformer_blocks.11.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.12.attn.to_out": 37748736,
+  "single_transformer_blocks.12.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.13.attn.to_out": 37748736,
+  "single_transformer_blocks.13.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.14.attn.to_out": 37748736,
+  "single_transformer_blocks.14.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.15.attn.to_out": 37748736,
+  "single_transformer_blocks.15.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.16.attn.to_out": 37748736,
+  "single_transformer_blocks.16.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.17.attn.to_out": 37748736,
+  "single_transformer_blocks.17.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.18.attn.to_out": 37748736,
+  "single_transformer_blocks.18.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.19.attn.to_out": 37748736,
+  "single_transformer_blocks.19.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.2.attn.to_out": 37748736,
+  "single_transformer_blocks.2.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.3.attn.to_out": 37748736,
+  "single_transformer_blocks.3.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.4.attn.to_out": 37748736,
+  "single_transformer_blocks.4.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.5.attn.to_out": 37748736,
+  "single_transformer_blocks.5.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.6.attn.to_out": 37748736,
+  "single_transformer_blocks.6.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.7.attn.to_out": 37748736,
+  "single_transformer_blocks.7.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.8.attn.to_out": 37748736,
+  "single_transformer_blocks.8.attn.to_qkv_mlp_proj": 84934656,
+  "single_transformer_blocks.9.attn.to_out": 37748736,
+  "single_transformer_blocks.9.attn.to_qkv_mlp_proj": 84934656,
+  "transformer_blocks.0.attn.add_k_proj": 9437184,
+  "transformer_blocks.0.attn.add_q_proj": 9437184,
+  "transformer_blocks.0.attn.add_v_proj": 9437184,
+  "transformer_blocks.0.attn.to_add_out": 9437184,
+  "transformer_blocks.0.attn.to_k": 9437184,
+  "transformer_blocks.0.attn.to_out.0": 9437184,
+  "transformer_blocks.0.attn.to_q": 9437184,
+  "transformer_blocks.0.attn.to_v": 9437184,
+  "transformer_blocks.0.ff.linear_in": 56623104,
+  "transformer_blocks.0.ff.linear_out": 28311552,
+  "transformer_blocks.0.ff_context.linear_in": 56623104,
+  "transformer_blocks.0.ff_context.linear_out": 28311552,
+  "transformer_blocks.1.attn.add_k_proj": 9437184,
+  "transformer_blocks.1.attn.add_q_proj": 9437184,
+  "transformer_blocks.1.attn.add_v_proj": 9437184,
+  "transformer_blocks.1.attn.to_add_out": 9437184,
+  "transformer_blocks.1.attn.to_k": 9437184,
+  "transformer_blocks.1.attn.to_out.0": 9437184,
+  "transformer_blocks.1.attn.to_q": 9437184,
+  "transformer_blocks.1.attn.to_v": 9437184,
+  "transformer_blocks.1.ff.linear_in": 56623104,
+  "transformer_blocks.1.ff.linear_out": 28311552,
+  "transformer_blocks.1.ff_context.linear_in": 56623104,
+  "transformer_blocks.1.ff_context.linear_out": 28311552,
+  "transformer_blocks.2.attn.add_k_proj": 9437184,
+  "transformer_blocks.2.attn.add_q_proj": 9437184,
+  "transformer_blocks.2.attn.add_v_proj": 9437184,
+  "transformer_blocks.2.attn.to_add_out": 9437184,
+  "transformer_blocks.2.attn.to_k": 9437184,
+  "transformer_blocks.2.attn.to_out.0": 9437184,
+  "transformer_blocks.2.attn.to_q": 9437184,
+  "transformer_blocks.2.attn.to_v": 9437184,
+  "transformer_blocks.2.ff.linear_in": 56623104,
+  "transformer_blocks.2.ff.linear_out": 28311552,
+  "transformer_blocks.2.ff_context.linear_in": 56623104,
+  "transformer_blocks.2.ff_context.linear_out": 28311552,
+  "transformer_blocks.3.attn.add_k_proj": 9437184,
+  "transformer_blocks.3.attn.add_q_proj": 9437184,
+  "transformer_blocks.3.attn.add_v_proj": 9437184,
+  "transformer_blocks.3.attn.to_add_out": 9437184,
+  "transformer_blocks.3.attn.to_k": 9437184,
+  "transformer_blocks.3.attn.to_out.0": 9437184,
+  "transformer_blocks.3.attn.to_q": 9437184,
+  "transformer_blocks.3.attn.to_v": 9437184,
+  "transformer_blocks.3.ff.linear_in": 56623104,
+  "transformer_blocks.3.ff.linear_out": 28311552,
+  "transformer_blocks.3.ff_context.linear_in": 56623104,
+  "transformer_blocks.3.ff_context.linear_out": 28311552,
+  "transformer_blocks.4.attn.add_k_proj": 9437184,
+  "transformer_blocks.4.attn.add_q_proj": 9437184,
+  "transformer_blocks.4.attn.add_v_proj": 9437184,
+  "transformer_blocks.4.attn.to_add_out": 9437184,
+  "transformer_blocks.4.attn.to_k": 9437184,
+  "transformer_blocks.4.attn.to_out.0": 9437184,
+  "transformer_blocks.4.attn.to_q": 9437184,
+  "transformer_blocks.4.attn.to_v": 9437184,
+  "transformer_blocks.4.ff.linear_in": 56623104,
+  "transformer_blocks.4.ff.linear_out": 28311552,
+  "transformer_blocks.4.ff_context.linear_in": 56623104,
+  "transformer_blocks.4.ff_context.linear_out": 28311552
+ }
+}

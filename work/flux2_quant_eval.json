@@ -1,0 +1,419 @@
+{
+  "prompt": "a red barn in a field at dusk, photorealistic",
+  "seed": 42,
+  "size": 512,
+  "steps": 4,
+  "variants": {
+    "RCO 4.0 pool": {
+      "weight_metrics": {
+        "pool100": {
+          "global_rel_mse": 0.024023123444445075,
+          "global_rel_rmse": 0.15499394647677397,
+          "param_weighted_rel_mse": 0.02316740367206799,
+          "params": 3680501760,
+          "per_type_global_rel_mse": {
+            "single_transformer_blocks.#.attn.to_out": 0.03331200276125158,
+            "single_transformer_blocks.#.attn.to_qkv_mlp_proj": 0.012164501033988733,
+            "transformer_blocks.#.attn.add_k_proj": 0.03612365341709021,
+            "transformer_blocks.#.attn.add_q_proj": 0.035927434703241154,
+            "transformer_blocks.#.attn.add_v_proj": 0.035871492495842816,
+            "transformer_blocks.#.attn.to_add_out": 0.03409198728951606,
+            "transformer_blocks.#.attn.to_k": 0.009248385900625506,
+            "transformer_blocks.#.attn.to_out.0": 0.035012940715842523,
+            "transformer_blocks.#.attn.to_q": 0.026453991277301563,
+            "transformer_blocks.#.attn.to_v": 0.009169616035247703,
+            "transformer_blocks.#.ff.linear_in": 0.032187506006521774,
+            "transformer_blocks.#.ff.linear_out": 0.03238999565173335,
+            "transformer_blocks.#.ff_context.linear_in": 0.03606329702145476,
+            "transformer_blocks.#.ff_context.linear_out": 0.03585636601997223
+          }
+        },
+        "globals9": {
+          "global_rel_mse": 0.0,
+          "global_rel_rmse": 0.0,
+          "param_weighted_rel_mse": 0.0,
+          "params": 195035136,
+          "per_type_global_rel_mse": {
+            "context_embedder": 0.0,
+            "double_stream_modulation_img.linear": 0.0,
+            "double_stream_modulation_txt.linear": 0.0,
+            "norm_out.linear": 0.0,
+            "proj_out": 0.0,
+            "single_stream_modulation.linear": 0.0,
+            "time_guidance_embed.timestep_embedder.linear_1": 0.0,
+            "time_guidance_embed.timestep_embedder.linear_2": 0.0,
+            "x_embedder": 0.0
+          }
+        },
+        "all2d109": {
+          "global_rel_mse": 0.023248779545482805,
+          "global_rel_rmse": 0.15247550473922952,
+          "param_weighted_rel_mse": 0.022001511604155477,
+          "params": 3875536896,
+          "per_type_global_rel_mse": {
+            "context_embedder": 0.0,
+            "double_stream_modulation_img.linear": 0.0,
+            "double_stream_modulation_txt.linear": 0.0,
+            "norm_out.linear": 0.0,
+            "proj_out": 0.0,
+            "single_stream_modulation.linear": 0.0,
+            "single_transformer_blocks.#.attn.to_out": 0.03331200276125158,
+            "single_transformer_blocks.#.attn.to_qkv_mlp_proj": 0.012164501033988733,
+            "time_guidance_embed.timestep_embedder.linear_1": 0.0,
+            "time_guidance_embed.timestep_embedder.linear_2": 0.0,
+            "transformer_blocks.#.attn.add_k_proj": 0.03612365341709021,
+            "transformer_blocks.#.attn.add_q_proj": 0.035927434703241154,
+            "transformer_blocks.#.attn.add_v_proj": 0.035871492495842816,
+            "transformer_blocks.#.attn.to_add_out": 0.03409198728951606,
+            "transformer_blocks.#.attn.to_k": 0.009248385900625506,
+            "transformer_blocks.#.attn.to_out.0": 0.035012940715842523,
+            "transformer_blocks.#.attn.to_q": 0.026453991277301563,
+            "transformer_blocks.#.attn.to_v": 0.009169616035247703,
+            "transformer_blocks.#.ff.linear_in": 0.032187506006521774,
+            "transformer_blocks.#.ff.linear_out": 0.03238999565173335,
+            "transformer_blocks.#.ff_context.linear_in": 0.03606329702145476,
+            "transformer_blocks.#.ff_context.linear_out": 0.03585636601997223,
+            "x_embedder": 0.0
+          }
+        }
+      }
+    },
+    "RCO 4.5 pool": {
+      "weight_metrics": {
+        "pool100": {
+          "global_rel_mse": 0.008816420995075165,
+          "global_rel_rmse": 0.09389579860182863,
+          "param_weighted_rel_mse": 0.008844022638420625,
+          "params": 3680501760,
+          "per_type_global_rel_mse": {
+            "single_transformer_blocks.#.attn.to_out": 0.008607275500684547,
+            "single_transformer_blocks.#.attn.to_qkv_mlp_proj": 0.009200896192382395,
+            "transformer_blocks.#.attn.add_k_proj": 0.008249396180636574,
+            "transformer_blocks.#.attn.add_q_proj": 0.008207554075383223,
+            "transformer_blocks.#.attn.add_v_proj": 0.008196742120688338,
+            "transformer_blocks.#.attn.to_add_out": 0.007827648596449913,
+            "transformer_blocks.#.attn.to_k": 0.009248385900625506,
+            "transformer_blocks.#.attn.to_out.0": 0.008021380438492057,
+            "transformer_blocks.#.attn.to_q": 0.008818151202552298,
+            "transformer_blocks.#.attn.to_v": 0.009169616035247703,
+            "transformer_blocks.#.ff.linear_in": 0.008718636834823688,
+            "transformer_blocks.#.ff.linear_out": 0.008933110218247844,
+            "transformer_blocks.#.ff_context.linear_in": 0.00824123355327012,
+            "transformer_blocks.#.ff_context.linear_out": 0.008195889108902607
+          }
+        },
+        "globals9": {
+          "global_rel_mse": 0.0,
+          "global_rel_rmse": 0.0,
+          "param_weighted_rel_mse": 0.0,
+          "params": 195035136,
+          "per_type_global_rel_mse": {
+            "context_embedder": 0.0,
+            "double_stream_modulation_img.linear": 0.0,
+            "double_stream_modulation_txt.linear": 0.0,
+            "norm_out.linear": 0.0,
+            "proj_out": 0.0,
+            "single_stream_modulation.linear": 0.0,
+            "time_guidance_embed.timestep_embedder.linear_1": 0.0,
+            "time_guidance_embed.timestep_embedder.linear_2": 0.0,
+            "x_embedder": 0.0
+          }
+        },
+        "all2d109": {
+          "global_rel_mse": 0.008532238889280012,
+          "global_rel_rmse": 0.0923701190281793,
+          "param_weighted_rel_mse": 0.00839895007057803,
+          "params": 3875536896,
+          "per_type_global_rel_mse": {
+            "context_embedder": 0.0,
+            "double_stream_modulation_img.linear": 0.0,
+            "double_stream_modulation_txt.linear": 0.0,
+            "norm_out.linear": 0.0,
+            "proj_out": 0.0,
+            "single_stream_modulation.linear": 0.0,
+            "single_transformer_blocks.#.attn.to_out": 0.008607275500684547,
+            "single_transformer_blocks.#.attn.to_qkv_mlp_proj": 0.009200896192382395,
+            "time_guidance_embed.timestep_embedder.linear_1": 0.0,
+            "time_guidance_embed.timestep_embedder.linear_2": 0.0,
+            "transformer_blocks.#.attn.add_k_proj": 0.008249396180636574,
+            "transformer_blocks.#.attn.add_q_proj": 0.008207554075383223,
+            "transformer_blocks.#.attn.add_v_proj": 0.008196742120688338,
+            "transformer_blocks.#.attn.to_add_out": 0.007827648596449913,
+            "transformer_blocks.#.attn.to_k": 0.009248385900625506,
+            "transformer_blocks.#.attn.to_out.0": 0.008021380438492057,
+            "transformer_blocks.#.attn.to_q": 0.008818151202552298,
+            "transformer_blocks.#.attn.to_v": 0.009169616035247703,
+            "transformer_blocks.#.ff.linear_in": 0.008718636834823688,
+            "transformer_blocks.#.ff.linear_out": 0.008933110218247844,
+            "transformer_blocks.#.ff_context.linear_in": 0.00824123355327012,
+            "transformer_blocks.#.ff_context.linear_out": 0.008195889108902607,
+            "x_embedder": 0.0
+          }
+        }
+      }
+    },
+    "mlx-community 4-bit": {
+      "weight_metrics": {
+        "pool100": {
+          "global_rel_mse": 0.008816420995075165,
+          "global_rel_rmse": 0.09389579860182863,
+          "param_weighted_rel_mse": 0.008844022638420625,
+          "params": 3680501760,
+          "per_type_global_rel_mse": {
+            "single_transformer_blocks.#.attn.to_out": 0.008607275500684547,
+            "single_transformer_blocks.#.attn.to_qkv_mlp_proj": 0.009200896192382395,
+            "transformer_blocks.#.attn.add_k_proj": 0.008249396180636574,
+            "transformer_blocks.#.attn.add_q_proj": 0.008207554075383223,
+            "transformer_blocks.#.attn.add_v_proj": 0.008196742120688338,
+            "transformer_blocks.#.attn.to_add_out": 0.007827648596449913,
+            "transformer_blocks.#.attn.to_k": 0.009248385900625506,
+            "transformer_blocks.#.attn.to_out.0": 0.008021380438492057,
+            "transformer_blocks.#.attn.to_q": 0.008818151202552298,
+            "transformer_blocks.#.attn.to_v": 0.009169616035247703,
+            "transformer_blocks.#.ff.linear_in": 0.008718636834823688,
+            "transformer_blocks.#.ff.linear_out": 0.008933110218247844,
+            "transformer_blocks.#.ff_context.linear_in": 0.00824123355327012,
+            "transformer_blocks.#.ff_context.linear_out": 0.008195889108902607
+          }
+        },
+        "globals9": {
+          "global_rel_mse": 0.008458991643618066,
+          "global_rel_rmse": 0.09197277664405955,
+          "param_weighted_rel_mse": 0.008249495271212035,
+          "params": 195035136,
+          "per_type_global_rel_mse": {
+            "context_embedder": 0.0054080368425452755,
+            "double_stream_modulation_img.linear": 0.008939971178372839,
+            "double_stream_modulation_txt.linear": 0.0077423312587568795,
+            "norm_out.linear": 0.006990085470343593,
+            "proj_out": 0.01800700454699917,
+            "single_stream_modulation.linear": 0.00949378723749002,
+            "time_guidance_embed.timestep_embedder.linear_1": 0.00940716209779987,
+            "time_guidance_embed.timestep_embedder.linear_2": 0.012616580306568466,
+            "x_embedder": 0.006319853245756533
+          }
+        },
+        "all2d109": {
+          "global_rel_mse": 0.008804899877171786,
+          "global_rel_rmse": 0.09383442799512227,
+          "param_weighted_rel_mse": 0.00881410324169422,
+          "params": 3875536896,
+          "per_type_global_rel_mse": {
+            "context_embedder": 0.0054080368425452755,
+            "double_stream_modulation_img.linear": 0.008939971178372839,
+            "double_stream_modulation_txt.linear": 0.0077423312587568795,
+            "norm_out.linear": 0.006990085470343593,
+            "proj_out": 0.01800700454699917,
+            "single_stream_modulation.linear": 0.00949378723749002,
+            "single_transformer_blocks.#.attn.to_out": 0.008607275500684547,
+            "single_transformer_blocks.#.attn.to_qkv_mlp_proj": 0.009200896192382395,
+            "time_guidance_embed.timestep_embedder.linear_1": 0.00940716209779987,
+            "time_guidance_embed.timestep_embedder.linear_2": 0.012616580306568466,
+            "transformer_blocks.#.attn.add_k_proj": 0.008249396180636574,
+            "transformer_blocks.#.attn.add_q_proj": 0.008207554075383223,
+            "transformer_blocks.#.attn.add_v_proj": 0.008196742120688338,
+            "transformer_blocks.#.attn.to_add_out": 0.007827648596449913,
+            "transformer_blocks.#.attn.to_k": 0.009248385900625506,
+            "transformer_blocks.#.attn.to_out.0": 0.008021380438492057,
+            "transformer_blocks.#.attn.to_q": 0.008818151202552298,
+            "transformer_blocks.#.attn.to_v": 0.009169616035247703,
+            "transformer_blocks.#.ff.linear_in": 0.008718636834823688,
+            "transformer_blocks.#.ff.linear_out": 0.008933110218247844,
+            "transformer_blocks.#.ff_context.linear_in": 0.00824123355327012,
+            "transformer_blocks.#.ff_context.linear_out": 0.008195889108902607,
+            "x_embedder": 0.006319853245756533
+          }
+        }
+      },
+      "text_encoder_weight_metrics": {
+        "quantized_tensors_global_rel_mse": 0.00854266685890602,
+        "quantized_tensors_global_rel_rmse": 0.09242654845284454,
+        "quantized_params": 4022272000
+      }
+    }
+  },
+  "sizes": {
+    "bf16_transformer_bytes": 7751089152,
+    "bf16_text_encoder_bytes": 8044936192,
+    "vae_bytes": 168092750,
+    "transformer_params": 3875544576,
+    "text_encoder_params": 4022468096,
+    "mlx-community 4-bit": {
+      "transformer": {
+        "stored_bytes": 2180004864,
+        "stored_gib": 2.030287742614746,
+        "effective_bpw_all_params": 4.500022789055388,
+        "quantized_tensors": 109,
+        "quantized_params": 3875536896,
+        "quantized_entry_bytes": 2179989504,
+        "quantized_entry_bpw": 4.5
+      },
+      "text_encoder": {
+        "stored_bytes": 2262920448,
+        "stored_gib": 2.107508897781372,
+        "effective_bpw_all_params": 4.5005611360851425,
+        "quantized_tensors": 253,
+        "quantized_params": 4022272000,
+        "quantized_entry_bytes": 2262528000,
+        "quantized_entry_bpw": 4.5
+      }
+    },
+    "RCO 4.0 pool": {
+      "transformer": {
+        "stored_bytes": 2230336512,
+        "stored_gib": 2.077162742614746,
+        "effective_bpw_all_params": 4.603918687065051,
+        "quantized_tensors": 100,
+        "quantized_params": 3680501760,
+        "quantized_entry_bytes": 1840250880,
+        "quantized_entry_bpw": 4.0
+      }
+    },
+    "RCO 4.5 pool": {
+      "transformer": {
+        "stored_bytes": 2460367872,
+        "stored_gib": 2.291396141052246,
+        "effective_bpw_all_params": 5.078755408437341,
+        "quantized_tensors": 100,
+        "quantized_params": 3680501760,
+        "quantized_entry_bytes": 2070282240,
+        "quantized_entry_bpw": 4.5
+      }
+    }
+  },
+  "noise_eval": {
+    "timesteps": [
+      1000.0,
+      958.0853881835938,
+      883.9818725585938,
+      717.49658203125
+    ],
+    "device": "mps",
+    "note": "One-step probes use the SAME initial latent at every timestep (fixed-input sensitivity probe, not on-trajectory). Rollout = full scheduled 4-step loop per arm from that latent. BF16 prompt embeds for all transformer arms (DiT isolated).",
+    "variants": {
+      "RCO 4.0 pool": {
+        "load_missing": [],
+        "load_unexpected": [],
+        "one_step_probes": [
+          {
+            "rel_mse": 0.07989334315061569,
+            "rel_rmse": 0.28265410513667705,
+            "cosine": 0.960200309753418,
+            "max_abs": 4.375
+          },
+          {
+            "rel_mse": 0.26823437213897705,
+            "rel_rmse": 0.5179134793949439,
+            "cosine": 0.8688424825668335,
+            "max_abs": 4.9296875
+          },
+          {
+            "rel_mse": 0.37319591641426086,
+            "rel_rmse": 0.6108976316980291,
+            "cosine": 0.8054625988006592,
+            "max_abs": 6.0546875
+          },
+          {
+            "rel_mse": 0.11424417793750763,
+            "rel_rmse": 0.33800026322106264,
+            "cosine": 0.9415085911750793,
+            "max_abs": 4.29296875
+          }
+        ],
+        "one_step_mean_rel_mse": 0.2088919524103403,
+        "one_step_mean_rel_rmse": 0.4570469914684269,
+        "rollout_final_latent": {
+          "rel_mse": 0.39462152123451233,
+          "rel_rmse": 0.6281890807985382,
+          "cosine": 0.7999048233032227,
+          "max_abs": 5.71875
+        }
+      },
+      "RCO 4.5 pool": {
+        "load_missing": [],
+        "load_unexpected": [],
+        "one_step_probes": [
+          {
+            "rel_mse": 0.02967272512614727,
+            "rel_rmse": 0.17225772878494383,
+            "cosine": 0.9850294589996338,
+            "max_abs": 3.5859375
+          },
+          {
+            "rel_mse": 0.05209338292479515,
+            "rel_rmse": 0.22823974878358755,
+            "cosine": 0.9739181995391846,
+            "max_abs": 2.84375
+          },
+          {
+            "rel_mse": 0.26942145824432373,
+            "rel_rmse": 0.5190582416688168,
+            "cosine": 0.8610225915908813,
+            "max_abs": 5.703125
+          },
+          {
+            "rel_mse": 0.07387877255678177,
+            "rel_rmse": 0.2718064983711423,
+            "cosine": 0.962530255317688,
+            "max_abs": 3.369140625
+          }
+        ],
+        "one_step_mean_rel_mse": 0.10626658471301198,
+        "one_step_mean_rel_rmse": 0.3259855590559373,
+        "rollout_final_latent": {
+          "rel_mse": 0.13647139072418213,
+          "rel_rmse": 0.36942034422075637,
+          "cosine": 0.9311255216598511,
+          "max_abs": 4.625
+        }
+      },
+      "mlx-community 4-bit": {
+        "load_missing": [],
+        "load_unexpected": [],
+        "one_step_probes": [
+          {
+            "rel_mse": 0.042876508086919785,
+            "rel_rmse": 0.20706643399382668,
+            "cosine": 0.9783329367637634,
+            "max_abs": 4.3125
+          },
+          {
+            "rel_mse": 0.07408519089221954,
+            "rel_rmse": 0.2721859491087289,
+            "cosine": 0.963093638420105,
+            "max_abs": 3.744140625
+          },
+          {
+            "rel_mse": 0.3724472224712372,
+            "rel_rmse": 0.610284542218822,
+            "cosine": 0.8063894510269165,
+            "max_abs": 5.4765625
+          },
+          {
+            "rel_mse": 0.0947030633687973,
+            "rel_rmse": 0.30773862833384646,
+            "cosine": 0.9519142508506775,
+            "max_abs": 3.234375
+          }
+        ],
+        "one_step_mean_rel_mse": 0.14602799620479345,
+        "one_step_mean_rel_rmse": 0.3821360964431304,
+        "rollout_final_latent": {
+          "rel_mse": 0.15621350705623627,
+          "rel_rmse": 0.39523854449716345,
+          "cosine": 0.920944094657898,
+          "max_abs": 4.7109375
+        }
+      }
+    },
+    "text_encoder_embedding_mlxc_vs_bf16": {
+      "load_missing_count": 1,
+      "load_unexpected_count": 1,
+      "load_unexpected_sample": [
+        "rotary_emb.inv_freq"
+      ],
+      "embed_rel_mse": 0.013216277584433556,
+      "embed_cosine": 0.9959169030189514
+    }
+  }
+}

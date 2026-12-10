@@ -1,0 +1,32 @@
+{
+  "RCO 4.0 pool": {
+    "psnr_db": 26.9305,
+    "mae_255": 6.8463,
+    "rmse_255": 11.4819,
+    "cosine": 0.988339
+  },
+  "RCO 4.5 pool": {
+    "psnr_db": 27.9105,
+    "mae_255": 5.3685,
+    "rmse_255": 10.2569,
+    "cosine": 0.990156
+  },
+  "mlx-community 4-bit": {
+    "psnr_db": 24.9473,
+    "mae_255": 8.5613,
+    "rmse_255": 14.427,
+    "cosine": 0.983757
+  },
+  "mlx-community 4-bit vs RCO 4.0 pool": {
+    "psnr_db": 25.3956,
+    "mae_255": 7.3804,
+    "rmse_255": 13.7012,
+    "cosine": 0.983778
+  },
+  "mlx-community 4-bit vs RCO 4.5 pool": {
+    "psnr_db": 27.4673,
+    "mae_255": 5.7487,
+    "rmse_255": 10.7939,
+    "cosine": 0.990616
+  }
+}
