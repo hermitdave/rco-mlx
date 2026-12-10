@@ -22,6 +22,8 @@ work/large_test/
 work/sweep/
 work/*.npz
 work/*.npy
+work/*.npy.meta.json
+work/*.npz.meta.json
 work/flux3_dit_error_db.json
 work/download_9b.py
 work/lpips_sweep.py
