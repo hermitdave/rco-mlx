@@ -18,6 +18,7 @@ from .default import DefaultAdapter
 from .granitemoehybrid import GraniteMoeHybridAdapter
 from .flint import FlintAdapter
 from .flux2_dit import Flux2DiTAdapter
+from .flux3_dit import Flux3DiTAdapter
 from .inkling2_loop import Inkling2LoopAdapter
 from .lfm2_moe import Lfm2MoeAdapter
 from .nemotron_h_puzzle import NemotronHPuzzleAdapter
@@ -32,6 +33,7 @@ __all__ = [
     "DefaultAdapter",
     "GraniteMoeHybridAdapter",
     "Flux2DiTAdapter",
+    "Flux3DiTAdapter",
     "Inkling2LoopAdapter",
     "Lfm2MoeAdapter",
     "NemotronHPuzzleAdapter",

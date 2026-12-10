@@ -78,10 +78,13 @@ def build_error_db(
     mode: str = "affine",
     include_globals: bool = False,
     hessian_path: Path | None = None,
+    adapter_cls=None,
 ) -> dict:
     source = Path(source)
     tdir = resolve_transformer_dir(source)
-    adapter = Flux2DiTAdapter()
+    if adapter_cls is None:
+        adapter_cls = Flux2DiTAdapter
+    adapter = adapter_cls()
     adapter.quantize_globals = include_globals
 
     all_layers = adapter.enumerate_layers(source)
@@ -154,7 +157,14 @@ def main():
                     help="also measure global tensors (embedders/modulations/...)")
     ap.add_argument("--hessian", default=None,
                     help="npz of per-tensor input-channel weights (phase 2)")
+    ap.add_argument("--adapter", default="flux2_dit",
+                    choices=["flux2_dit", "flux3_dit"],
+                    help="DiT adapter (pool definition + key mapping)")
     args = ap.parse_args()
+
+    from rco_mlx.adapters import get as get_adapter
+
+    adapter_cls = get_adapter(args.adapter)
 
     build_error_db(
         Path(args.source),
@@ -164,6 +174,7 @@ def main():
         mode=args.mode,
         include_globals=args.include_globals,
         hessian_path=Path(args.hessian) if args.hessian else None,
+        adapter_cls=adapter_cls,
     )
 
 

@@ -192,10 +192,12 @@ def stream_write_transformer(
     group_size: int,
     mode: str,
     include_globals: bool = False,
+    adapter=None,
 ) -> dict:
     """Write the quantized transformer in mflux saved layout. Returns manifest."""
     tdir = resolve_transformer_dir(Path(source))
-    adapter = Flux2DiTAdapter()
+    if adapter is None:
+        adapter = Flux2DiTAdapter()
     adapter.quantize_globals = include_globals
     all_layers = adapter.enumerate_layers(source)
     pool_keys = {d["key"] for d in all_layers if d["quantizable"]}
@@ -331,7 +333,8 @@ def _achieved_bpw_transformer(all_layers, assignment, group_size, mode, include_
     return bits_sum / total
 
 
-def _build_error_db(source: Path, db_path: Path, bitwidths, group_size, mode, include_globals):
+def _build_error_db(source: Path, db_path: Path, bitwidths, group_size, mode, include_globals,
+                   adapter_cls=None):
     spec = importlib.util.spec_from_file_location(
         "build_flux2_error_db",
         Path(__file__).resolve().parent.parent / "scripts" / "build_flux2_error_db.py",
@@ -341,7 +344,7 @@ def _build_error_db(source: Path, db_path: Path, bitwidths, group_size, mode, in
     return mod.build_error_db(
         source, db_path,
         bitwidths=bitwidths, group_size=group_size, mode=mode,
-        include_globals=include_globals,
+        include_globals=include_globals, adapter_cls=adapter_cls,
     )
 
 
@@ -361,6 +364,9 @@ def main():
     ap.add_argument("--error-db", default=None,
                     help="reuse an existing error_db.json (default: build beside output)")
     ap.add_argument("--include-globals", action="store_true")
+    ap.add_argument("--adapter", default="flux2_dit",
+                    choices=["flux2_dit", "flux3_dit"],
+                    help="DiT adapter (pool definition + key mapping)")
     ap.add_argument("--skeleton", default="symlink", choices=["symlink", "copy", "none"])
     ap.add_argument("--overwrite", action="store_true")
     args = ap.parse_args()
@@ -375,13 +381,19 @@ def main():
 
     bitwidths = [int(b) for b in args.bitwidths.split(",") if b.strip()]
 
+    from rco_mlx.adapters import get as get_adapter
+
+    adapter_cls = get_adapter(args.adapter)
+    adapter = adapter_cls()
+    transformer_class = "Flux3Transformer2DModel" if args.adapter == "flux3_dit" else "Flux2Transformer2DModel"
+
     if args.error_db:
         db_path = Path(args.error_db)
     else:
         db_path = Path(str(output) + "-error-db.json")
         print(f"[1/3] building RTN error DB -> {db_path}")
         _build_error_db(source, db_path, bitwidths, args.group_size, args.mode,
-                        args.include_globals)
+                        args.include_globals, adapter_cls=adapter_cls)
     print(f"[2/3] solving RCO allocation (target {args.target_bpw} bpw pool)")
     db = load_error_db(db_path)
     if args.uniform_bits:
@@ -403,7 +415,8 @@ def main():
     print("[3/3] writing quantized transformer (mflux layout)")
     t0 = time.time()
     written = stream_write_transformer(
-        source, output, assignment, args.group_size, args.mode, args.include_globals
+        source, output, assignment, args.group_size, args.mode, args.include_globals,
+        adapter=adapter,
     )
     copy_skeleton(source, output, args.skeleton)
 
@@ -411,7 +424,7 @@ def main():
         "format": "rco-mlx-flux2-mixed-affine",
         "version": 1,
         "source": str(source.resolve()),
-        "transformer_class": "Flux2Transformer2DModel",
+        "transformer_class": transformer_class,
         "mode": args.mode,
         "group_size": args.group_size,
         "scale_bits": report["scale_bits"],
