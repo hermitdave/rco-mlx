@@ -1,0 +1,20 @@
+{
+  "mlxc-4bit TE": {
+    "embed_rel_mse": 0.014839870691924228,
+    "embed_rel_rmse": 0.12181900792538178,
+    "embed_cosine_mean": 0.9950110137462616,
+    "load_missing": [
+      "lm_head.weight"
+    ],
+    "load_unexpected_count": 1
+  },
+  "RCO TE 4.5": {
+    "embed_rel_mse": 0.000651976009519364,
+    "embed_rel_rmse": 0.02553382089541955,
+    "embed_cosine_mean": 1.001462173461914,
+    "load_missing": [
+      "lm_head.weight"
+    ],
+    "load_unexpected_count": 0
+  }
+}
