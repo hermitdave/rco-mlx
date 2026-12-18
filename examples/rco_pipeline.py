@@ -882,6 +882,7 @@ def stream_quantize(
     scale_dtype: str = "float16",
     ngram_bits: int | None = None,
     ngram_group_size: int | None = None,
+    ngram_unquantized: bool = False,
 ):
     """Stream through BF16 source, quantize per allocation, write shards.
 
@@ -1059,6 +1060,13 @@ def stream_quantize(
         gs = group_size
         quant_embed = bool(getattr(model_adapter, "quantize_embeddings", False))
         quant_mtp = bool(getattr(model_adapter, "quantize_mtp", False))
+        if (
+            ngram_unquantized
+            and model_adapter is not None
+            and hasattr(model_adapter, "is_ngram_key")
+            and model_adapter.is_ngram_key(mlx_key)
+        ):
+            return False, 4, gs, 1.0
         # N-gram PLE table first: its name contains "embed", which the
         # generic exclusion below would incorrectly match.
         if model_adapter is not None and hasattr(model_adapter, "is_ngram_key") and model_adapter.is_ngram_key(mlx_key):
@@ -1687,6 +1695,10 @@ def main():
     ap.add_argument("--ngram-group-size", type=int, default=None,
                     help="Override the n-gram PLE group size (adapter default: "
                          "qwen4_exp 32; 32 is required for 160-wide PLE rows).")
+    ap.add_argument("--ngram-unquantized", action="store_true",
+                    help="Leave n-gram PLE tensors BF16 instead of quantizing "
+                         "them; the n-gram config entry is dropped and the "
+                         "weights are written as BF16.")
     ap.add_argument("--quantize-embeddings", action="store_true",
                     help="Dense models: quantize embed_tokens/lm_head through the "
                          "DP instead of keeping them BF16. Needed to compare "
@@ -2348,6 +2360,7 @@ def main():
         clip_grid=clip_grid, clip_max_bits=args.clip_max_bits,
         hessian_dir=args.hessian_dir, scale_dtype=args.scale_dtype,
         ngram_bits=args.ngram_bits, ngram_group_size=args.ngram_group_size,
+        ngram_unquantized=args.ngram_unquantized,
     )
 
     # Post-process: apply the Qwen3.5/Qwen4-Exp sanitize for quantized weights.
