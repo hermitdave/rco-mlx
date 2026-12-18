@@ -21,6 +21,7 @@ from .flux2_dit import Flux2DiTAdapter
 from .flux3_dit import Flux3DiTAdapter
 from .inkling2_loop import Inkling2LoopAdapter
 from .lfm2_moe import Lfm2MoeAdapter
+from .nemochonk import NemochonkAdapter
 from .nemotron_h_puzzle import NemotronHPuzzleAdapter
 from .olmoe import OLMoEAdapter
 from .qwen3_5 import Qwen35DenseAdapter
@@ -36,6 +37,7 @@ __all__ = [
     "Flux3DiTAdapter",
     "Inkling2LoopAdapter",
     "Lfm2MoeAdapter",
+    "NemochonkAdapter",
     "NemotronHPuzzleAdapter",
     "OLMoEAdapter",
     "Qwen35DenseAdapter",
