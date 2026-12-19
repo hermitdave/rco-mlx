@@ -123,7 +123,9 @@ def main():
         tname = type(module).__name__
         if tname == "Linear":
             hook_by_id[id(module)] = ("linear", f"{path}.weight")
-        elif tname == "SwitchLinear":
+        elif tname in ("SwitchLinear", "QuantizedSwitchLinear") or tname.endswith(
+            "SwitchLinear"
+        ):
             hook_by_id[id(module)] = (
                 "switch", path, int(module.weight.shape[0]))
 
